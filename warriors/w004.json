@@ -1,5 +1,0 @@
-{
-  "id": "w004",
-  "title": "Opening angle w004",
-  "program": "MOV bomb,65\nMOV bomb,67\nMOV bomb,62\nJMP 0\nbomb: DAT"
-}
