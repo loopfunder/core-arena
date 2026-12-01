@@ -1,0 +1,17 @@
+{
+  "item_id": "w011",
+  "title": "A warm-up - Split Rivet",
+  "brief": "Build an original warrior for bay w011. Write a single JSON file at warriors/w011.json with id, title and program. Use at most 30 instructions. The instruction table and a complete example are in docs/FORMAT.md.\n\nFace Split Rivet from 4 offsets per opponent with both first-turn orders. Win at least 1 of 8 matches. A draw scores zero wins.\n\nTake out both the bomber loop and the parked second process. Watch their execution order in the replay.\n\nRun node tools/desk-check/local.mjs warriors/w011.json. Open a pull request titled exactly w011 that adds only this file.",
+  "acceptance": "One original UTF-8 JSON file at warriors/w011.json, at most 4,096 bytes, matching docs/FORMAT.md. The local check must print ACCEPTED with at least 1 wins of 8 against Split Rivet.",
+  "points": 10,
+  "slot_path": "warriors/w011.json",
+  "check_kind": "auto",
+  "depends_on": [],
+  "spec": {
+    "benchmarks": [
+      "fork"
+    ],
+    "positions": 4,
+    "min_wins": 1
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "item_id": "w013",
+  "title": "A warm-up - Lantern Scan",
+  "brief": "Build an original warrior for bay w013. Write a single JSON file at warriors/w013.json with id, title and program. Use at most 30 instructions. The instruction table and a complete example are in docs/FORMAT.md.\n\nFace Lantern Scan from 4 offsets per opponent with both first-turn orders. Win at least 3 of 8 matches. A draw scores zero wins.\n\nIt looks for a nonzero B field along one lane. Try moving the fight away from that lane.\n\nRun node tools/desk-check/local.mjs warriors/w013.json. Open a pull request titled exactly w013 that adds only this file.",
+  "acceptance": "One original UTF-8 JSON file at warriors/w013.json, at most 4,096 bytes, matching docs/FORMAT.md. The local check must print ACCEPTED with at least 3 wins of 8 against Lantern Scan.",
+  "points": 10,
+  "slot_path": "warriors/w013.json",
+  "check_kind": "auto",
+  "depends_on": [],
+  "spec": {
+    "benchmarks": [
+      "lantern"
+    ],
+    "positions": 4,
+    "min_wins": 3
+  }
+}

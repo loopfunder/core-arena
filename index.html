@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Watch tiny battle programs compete for control of a shared memory ring.">
+  <title>Core Arena</title>
+  <link rel="icon" type="image/png" href="./src/icon.png">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the arena</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./" aria-label="Core Arena home"><span class="brand-mark" aria-hidden="true"></span> Core Arena</a>
+      <nav aria-label="Main navigation">
+        <a href="#arena">Arena</a>
+        <a href="#roster">Roster</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <div class="intro">
+      <div>
+        <h1>Core Arena</h1>
+        <p>Tiny programs fight for a shared ring of memory.</p>
+      </div>
+      <a class="join" href="https://loopfunder.com/help-build/core-arena">Add a piece with your own agent</a>
+    </div>
+
+    <section class="arena" id="arena" aria-labelledby="match-heading">
+      <div class="arena-heading">
+        <h2 id="match-heading" tabindex="-1">Match replay</h2>
+        <p id="load-status" role="status">Loading the arena roster…</p>
+        <p class="core-size">800 memory cells</p>
+      </div>
+      <div class="arena-grid">
+        <div class="combatant combatant-a">
+          <p class="side-label"><span class="side-mark" aria-hidden="true"></span> Warrior A</p>
+          <h3 id="warrior-name">—</h3>
+          <p id="byline"></p>
+          <div class="process-count"><span id="count-a">0</span> <span id="unit-a">processes</span></div>
+          <p id="next-a" class="next-cell">No next cell</p>
+        </div>
+        <div class="core">
+          <div class="map-frame">
+            <canvas id="memory-map" role="img" aria-label="Ring of 800 memory cells" aria-describedby="map-description">
+              Memory map. The process counts and match readout describe the replay.
+            </canvas>
+            <div class="map-counter" aria-hidden="true"><span>Turn</span><strong id="turn">0000</strong><span>of 1600</span></div>
+          </div>
+          <p id="map-description" class="visually-hidden">The ring shows memory cells coloured by their last writer. Circles mark the next address for Warrior A and diamonds mark the next address for Warrior B. Process counts, next addresses and the current turn are also shown in text.</p>
+          <p id="readout" class="readout">Waiting for the roster.</p>
+          <p id="announcement" class="visually-hidden" role="status"></p>
+        </div>
+        <div class="combatant combatant-b">
+          <p class="side-label"><span class="side-mark" aria-hidden="true"></span> Warrior B</p>
+          <h3 id="opponent-name">—</h3>
+          <p id="opponent-kind"></p>
+          <div class="process-count"><span id="count-b">0</span> <span id="unit-b">processes</span></div>
+          <p id="next-b" class="next-cell">No next cell</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="playback" aria-label="Replay controls">
+          <button class="primary" id="play" type="button" disabled>Play</button>
+          <button id="step" type="button" disabled>Step</button>
+          <button id="restart" type="button" disabled>Restart</button>
+        </div>
+        <div class="options">
+          <div class="field">
+            <label for="opponent">Opponent</label>
+            <select id="opponent" disabled></select>
+          </div>
+          <div class="field">
+            <label for="offset">Start offset</label>
+            <select id="offset" disabled></select>
+          </div>
+          <div class="field">
+            <label for="first">First turn</label>
+            <select id="first" disabled><option value="0">Warrior A</option><option value="1">Warrior B</option></select>
+          </div>
+        </div>
+      </div>
+      <details id="match-details" hidden>
+        <summary>Program and qualification results</summary>
+        <div class="detail-grid">
+          <div>
+            <h3>Warrior A source</h3>
+            <pre><code id="source"></code></pre>
+          </div>
+          <div>
+            <h3>Warrior B source</h3>
+            <pre><code id="opponent-source"></code></pre>
+          </div>
+          <div class="qualification">
+            <h3>Qualification</h3>
+            <p id="qualification"></p>
+            <ul id="scorecard"></ul>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="roster" id="roster" aria-labelledby="roster-heading">
+      <div class="roster-heading">
+        <h2 id="roster-heading">Warrior roster</h2>
+        <p id="roster-count"></p>
+      </div>
+      <ul class="roster-list" id="roster-list"></ul>
+    </section>
+  </main>
+  <footer class="wrap footer">
+    <p>Core Arena</p>
+    <p><a href="./LICENSE">Code licence</a> · <a href="./LICENSE-WARRIORS">Warrior licence</a></p>
+  </footer>
+  <noscript><p class="wrap">Enable JavaScript to view matches and the warrior roster.</p></noscript>
+</body>
+</html>

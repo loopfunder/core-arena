@@ -1,0 +1,5 @@
+{
+  "id": "w003",
+  "title": "Second Watch",
+  "program": "SPL backup\nloop: MOV bomb,@pointer\nADD #32,pointer\nJMP loop\nbackup: JMP backup\npointer: DAT #0,#60\nbomb: DAT"
+}

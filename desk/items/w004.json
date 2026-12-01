@@ -1,0 +1,17 @@
+{
+  "item_id": "w004",
+  "title": "A warm-up - Five-Step Stride",
+  "brief": "Build an original warrior for bay w004. Write a single JSON file at warriors/w004.json with id, title and program. Use at most 30 instructions. The instruction table and a complete example are in docs/FORMAT.md.\n\nFace Five-Step Stride from 2 offsets per opponent with both first-turn orders. Win at least 1 of 4 matches. A draw scores zero wins.\n\nBomb the loop before it reaches you, or protect your active instructions from the five-cell stride.\n\nRun node tools/desk-check/local.mjs warriors/w004.json. Open a pull request titled exactly w004 that adds only this file.",
+  "acceptance": "One original UTF-8 JSON file at warriors/w004.json, at most 4,096 bytes, matching docs/FORMAT.md. The local check must print ACCEPTED with at least 1 wins of 4 against Five-Step Stride.",
+  "points": 10,
+  "slot_path": "warriors/w004.json",
+  "check_kind": "auto",
+  "depends_on": [],
+  "spec": {
+    "benchmarks": [
+      "stride"
+    ],
+    "positions": 2,
+    "min_wins": 1
+  }
+}

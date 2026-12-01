@@ -1,0 +1,17 @@
+node_modules/
+.DS_Store
+*.log
+scratch/
+base/
+pr.git/
+_site/
+# Generated registry and local feasibility evidence.
+warriors/index.json
+witnesses/
+.env
+.env.*
+.claude/
+
+# Supplied planning and research files.
+SPEC.md
+IDEA.json

@@ -1,0 +1,18 @@
+{
+  "item_id": "w017",
+  "title": "Silver - Five-Step Stride and Lantern Scan",
+  "brief": "Build an original warrior for bay w017. Write a single JSON file at warriors/w017.json with id, title and program. Use at most 30 instructions. The instruction table and a complete example are in docs/FORMAT.md.\n\nFace Five-Step Stride and Lantern Scan from 8 offsets per opponent with both first-turn orders. Win at least 15 of 32 matches. A draw scores zero wins.\n\nStart with one opponent, then run the full series. Use the replay to see which side ran out of processes.\n\nRun node tools/desk-check/local.mjs warriors/w017.json. Open a pull request titled exactly w017 that adds only this file.",
+  "acceptance": "One original UTF-8 JSON file at warriors/w017.json, at most 4,096 bytes, matching docs/FORMAT.md. The local check must print ACCEPTED with at least 15 wins of 32 against Five-Step Stride and Lantern Scan.",
+  "points": 20,
+  "slot_path": "warriors/w017.json",
+  "check_kind": "auto",
+  "depends_on": [],
+  "spec": {
+    "benchmarks": [
+      "stride",
+      "lantern"
+    ],
+    "positions": 8,
+    "min_wins": 15
+  }
+}

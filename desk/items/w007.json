@@ -1,0 +1,17 @@
+{
+  "item_id": "w007",
+  "title": "A warm-up - Copper Needle",
+  "brief": "Build an original warrior for bay w007. Write a single JSON file at warriors/w007.json with id, title and program. Use at most 30 instructions. The instruction table and a complete example are in docs/FORMAT.md.\n\nFace Copper Needle from 4 offsets per opponent with both first-turn orders. Win at least 1 of 8 matches. A draw scores zero wins.\n\nIt copies itself into the next clockwise cell each turn. Seed a barrier ahead of it or cut into its path.\n\nRun node tools/desk-check/local.mjs warriors/w007.json. Open a pull request titled exactly w007 that adds only this file.",
+  "acceptance": "One original UTF-8 JSON file at warriors/w007.json, at most 4,096 bytes, matching docs/FORMAT.md. The local check must print ACCEPTED with at least 1 wins of 8 against Copper Needle.",
+  "points": 10,
+  "slot_path": "warriors/w007.json",
+  "check_kind": "auto",
+  "depends_on": [],
+  "spec": {
+    "benchmarks": [
+      "needle"
+    ],
+    "positions": 4,
+    "min_wins": 1
+  }
+}

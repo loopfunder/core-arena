@@ -1,0 +1,8 @@
+Core Arena
+Copyright 2026 msanchezgrice and the contributors listed in the repository history.
+
+Code and documentation are licensed under the Apache License, Version 2.0
+(see LICENSE). The warrior programs in warriors/ and src/benchmarks.js are
+licensed under Creative Commons Attribution 4.0 International
+(see LICENSE-WARRIORS). Credit the latest adding contributor named for a
+merged warrior in warriors/index.json. Credit Core Arena for the benchmarks.

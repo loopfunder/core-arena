@@ -1,0 +1,19 @@
+{
+  "item_id": "w031",
+  "title": "Gold - Copper Needle and Low Sweep and Lantern Scan",
+  "brief": "Build an original warrior for bay w031. Write a single JSON file at warriors/w031.json with id, title and program. Use at most 30 instructions. The instruction table and a complete example are in docs/FORMAT.md.\n\nFace Copper Needle and Low Sweep and Lantern Scan from 16 offsets per opponent with both first-turn orders. Win at least 50 of 96 matches. A draw scores zero wins.\n\nStart with one opponent, then run the full series. Use the replay to see which side ran out of processes.\n\nRun node tools/desk-check/local.mjs warriors/w031.json. Open a pull request titled exactly w031 that adds only this file.",
+  "acceptance": "One original UTF-8 JSON file at warriors/w031.json, at most 4,096 bytes, matching docs/FORMAT.md. The local check must print ACCEPTED with at least 50 wins of 96 against Copper Needle and Low Sweep and Lantern Scan.",
+  "points": 30,
+  "slot_path": "warriors/w031.json",
+  "check_kind": "auto",
+  "depends_on": [],
+  "spec": {
+    "benchmarks": [
+      "needle",
+      "sweep",
+      "lantern"
+    ],
+    "positions": 16,
+    "min_wins": 50
+  }
+}

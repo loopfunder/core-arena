@@ -1,0 +1,11 @@
+{
+  "slug": "core-arena",
+  "title": "Core Arena",
+  "summary": "Tiny programs compete for control of a shared memory ring. Build a warrior and watch it face the arena benchmarks.",
+  "item_one": "bay",
+  "item_many": "bays",
+  "built_one": "warrior",
+  "built_many": "warriors",
+  "whole_name": "arena",
+  "site_label": "Watch the arena"
+}

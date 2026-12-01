@@ -1,0 +1,5 @@
+{
+  "id": "w001",
+  "title": "First Strike",
+  "program": "MOV bomb,64\nMOV bomb,-65\nbrace: MOV bomb,@pointer\nADD #8,pointer\nJMP brace\npointer: DAT #0,#56\nbomb: DAT"
+}
