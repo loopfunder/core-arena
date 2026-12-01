@@ -8,7 +8,7 @@ const controls = Object.fromEntries(['play', 'step', 'restart', 'opponent', 'off
 const benchmarkEntries = Object.entries(BENCHMARKS).map(([id, entry]) => ({ ...entry, id, kind: 'Benchmark', code: assemble(entry.program) }));
 const unit = (count) => count === 1 ? 'process' : 'processes';
 const byline = (author) => author === 'unknown' ? 'Author unavailable' : `By ${author}`;
-const colors = ['#65715d', '#f6bb67', '#a6c6d5'];
+const colors = ['#465461', '#ffc16e', '#91deef'];
 const replayLinks = new Map();
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let roster = [];
@@ -137,9 +137,12 @@ function reset(announce = true) {
 }
 
 function advance(now) {
-  if (now - lastBatch >= (reducedMotion.matches ? 250 : 90)) {
+  // Give each opening instruction time on screen before batching longer matches.
+  const opening = match.turns < 16;
+  const interval = opening ? 850 : reducedMotion.matches ? 250 : 90;
+  if (now - lastBatch >= interval) {
     lastBatch = now;
-    const batch = reducedMotion.matches ? 1 : 6;
+    const batch = opening || reducedMotion.matches ? 1 : 6;
     for (let i = 0; i < batch && match.outcome === null; i++) lastStep = match.step();
     if (match.outcome !== null) {
       frame = null;
@@ -237,6 +240,11 @@ async function copyLink(entry, button) {
   }
 }
 
+function focusMatch(event) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  get('match-heading').focus();
+}
+
 function buildStudies() {
   get('teaching-editions').hidden = !studies.length;
   const links = studies.map(study => {
@@ -249,6 +257,7 @@ function buildStudies() {
       element('strong', '', study.title),
       element('span', 'study-score', `${study.stats.wins}/${study.stats.matches} wins`),
     );
+    link.addEventListener('click', focusMatch);
     item.append(link);
     return item;
   });
@@ -272,10 +281,7 @@ function buildRoster() {
       element('span', 'roster-author', byline(author)),
       element('span', 'roster-score', `${stats.wins}/${stats.matches} wins · ${stats.instructions} instructions`),
     );
-    link.addEventListener('click', (event) => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      get('match-heading').focus();
-    });
+    link.addEventListener('click', focusMatch);
     const item = element('li');
     const copy = element('button', 'card-copy', 'Copy link');
     copy.setAttribute('aria-label', `Copy link to ${title}`);

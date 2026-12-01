@@ -36,32 +36,34 @@
     </div>
     <section id="arena" aria-labelledby="match-heading">
       <div class="section-head"><div><p class="eyebrow">01 / The instrument</p><h2 id="match-heading" tabindex="-1">Match replay</h2></div><span class="stamp">800-cell core</span></div>
-      <div class="teaching-editions" id="teaching-editions" hidden>
-        <h3>Teaching replays</h3><p>Explore three editions of the founding programs, each tuned for a different tier.</p>
-        <ul id="study-list" aria-label="Teaching replays"></ul>
-      </div>
       <div id="load-panel" class="loading"><p id="load-status" role="status">Loading the checked programs…</p><button type="button" id="retry" hidden>Reload the roster</button></div>
       <noscript><p>Enable JavaScript to play a match, or <a href="./warriors/index.json">read the program registry</a>.</p></noscript>
       <div id="instrument" class="instrument" hidden>
         <div class="scope">
           <div class="scope-label"><span>Fig. 02 / Memory scope</span><span id="scope-state">Ready</span></div>
-          <div class="map-frame"><canvas id="memory-map" role="img" aria-label="800-cell memory ring" aria-describedby="map-description"></canvas>
-            <div class="counter" aria-hidden="true"><span>Turn</span><strong id="turn">0000</strong><span>/ 1600</span></div></div>
+          <div class="duel">
+            <div class="contestant side-a"><p class="eyebrow side-label">Program A <span id="bay-label"></span></p><h3 id="warrior-name">—</h3><p id="byline"></p>
+              <p class="telemetry"><b id="count-a">0</b> <span id="unit-a">processes</span> · <span id="next-a">No next cell</span></p></div>
+            <div class="contestant side-b"><p class="eyebrow side-label">Opponent B</p><h3 id="opponent-name">—</h3><p id="opponent-kind"></p>
+              <p class="telemetry"><b id="count-b">0</b> <span id="unit-b">processes</span> · <span id="next-b">No next cell</span></p></div>
+            <div class="map-frame"><canvas id="memory-map" role="img" aria-label="800-cell memory ring" aria-describedby="map-description"></canvas>
+              <div class="counter" aria-hidden="true"><span>Turn</span><strong id="turn">0</strong><span>/ 1600</span></div></div>
+          </div>
           <p id="map-description" class="visually-hidden">Eight bands of 100 cells show the last writer. A circle marks A’s next cell and a diamond marks B’s. Turn, process counts and next cells are also shown in text.</p>
+          <p class="legend"><span>Cell color = last writer</span><span>○ A &nbsp; ◇ B</span> Next cell</p>
           <p id="readout" class="readout">Waiting for a match.</p>
         </div>
         <div class="console">
-          <div class="eyebrow console-label">Replay controls</div>
-          <div class="contestant side-a"><p class="eyebrow side-label">Program A <span id="bay-label"></span></p><h3 id="warrior-name">—</h3><p id="byline"></p>
-            <p class="telemetry"><b id="count-a">0</b> <span id="unit-a">processes</span> · <span id="next-a">No next cell</span></p></div>
-          <div class="contestant side-b"><p class="eyebrow side-label">Opponent B</p><h3 id="opponent-name">—</h3><p id="opponent-kind"></p>
-            <p class="telemetry"><b id="count-b">0</b> <span id="unit-b">processes</span> · <span id="next-b">No next cell</span></p></div>
           <div class="playback" role="group" aria-label="Replay controls"><button type="button" id="play" class="primary" disabled>Play</button><button type="button" id="step" disabled>Step</button><button type="button" id="restart" disabled>Restart</button></div>
           <details class="settings"><summary>Match settings</summary><div class="options">
             <div><label for="opponent">Opponent</label><select id="opponent" disabled></select></div>
             <div><label for="offset">Start offset</label><select id="offset" disabled></select></div>
             <div><label for="first">First turn</label><select id="first" disabled><option value="0">Program A</option><option value="1">Opponent B</option></select></div>
           </div></details>
+        </div>
+        <div class="teaching-editions" id="teaching-editions" hidden>
+          <h3>Teaching replays</h3><p>Explore three editions of the founding programs, each tuned for a different tier.</p>
+          <ul id="study-list" aria-label="Teaching replays"></ul>
         </div>
         <details id="match-details" open hidden><summary>Inspect source &amp; qualification</summary><div class="detail-grid">
           <div class="opening"><h3>Opening study</h3><p id="opening-note"></p></div>
