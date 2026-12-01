@@ -25,9 +25,8 @@ test('the arena has a relative entry point and native accessible controls', () =
   assert.match(read('src/style.css'), /prefers-reduced-motion/);
 });
 
-async function openPlayer(t, { observeResize = true, hash = '' } = {}) {
+async function openPlayer(t, { observeResize = true, hash = '', files = ['w001.json', 'w002.json'] } = {}) {
   const { buildWarriorsIndex } = await import('../tools/registry/build-warriors-index.mjs');
-  const files = ['w001.json', 'w002.json'];
   const { index } = buildWarriorsIndex(files.map((file) => ({ file, text: read('warriors/' + file) })));
   const url = new URL('https://example.test/projects/core-arena/' + hash);
   class Element extends EventTarget {
@@ -62,7 +61,7 @@ async function openPlayer(t, { observeResize = true, hash = '' } = {}) {
     requests.push(new URL(relative, url).pathname);
     return { ok: true, json: async () => index };
   });
-  await import('../src/main.js?' + new URLSearchParams({ observeResize, hash }));
+  await import('../src/main.js?' + new URLSearchParams({ observeResize, hash, files }));
   await new Promise(setImmediate);
   return { get, requests, navigate(fragment) {
     url.hash = fragment;
@@ -96,4 +95,23 @@ test('a phone without ResizeObserver can open and step a linked match', async (t
 
 test('phone selectors use at least the default font size', () => {
   assert.match(read('src/style.css'), /@media \(max-width: 760px\)\s*\{[^@]*?\bselect\s*\{[^}]*font-size:\s*1rem\b/);
+});
+
+test('the share control copies the selected program at the deployment subpath', async (t) => {
+  const page = await openPlayer(t, { hash: '#w001' });
+  const writes = [];
+  const original = Object.getOwnPropertyDescriptor(globalThis.navigator, 'clipboard');
+  Object.defineProperty(globalThis.navigator, 'clipboard', { configurable: true, value: { writeText: async (text) => writes.push(text) } });
+  t.after(() => original ? Object.defineProperty(globalThis.navigator, 'clipboard', original) : delete globalThis.navigator.clipboard);
+  page.navigate('#w002');
+  page.navigate('#roster');
+  page.get('copy-link').dispatchEvent(new Event('click'));
+  await new Promise(setImmediate);
+  assert.deepEqual(writes, ['https://example.test/projects/core-arena/#w002']);
+});
+
+test('an empty catalogue invites the first program instead of reporting a load error', async (t) => {
+  const page = await openPlayer(t, { files: [] });
+  assert.match(page.get('load-status').textContent, /waiting for the first program/i);
+  assert.equal(page.get('instrument').hidden, true);
 });

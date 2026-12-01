@@ -1,4 +1,4 @@
-import { assemble, CORE_SIZE, createMatch, offsetsFor, TURN_LIMIT } from './vm.js';
+import { assemble, CORE_SIZE, createMatch, offsetsFor } from './vm.js';
 import { BENCHMARKS } from './benchmarks.js';
 
 const get = (id) => document.getElementById(id);
@@ -8,7 +8,7 @@ const controls = Object.fromEntries(['play', 'step', 'restart', 'opponent', 'off
 const benchmarkEntries = Object.entries(BENCHMARKS).map(([id, entry]) => ({ ...entry, id, kind: 'Benchmark', code: assemble(entry.program) }));
 const unit = (count) => count === 1 ? 'process' : 'processes';
 const byline = (author) => author === 'unknown' ? 'Author unavailable' : `By ${author}`;
-const colors = ['#26373b', '#68e5ba', '#ffb975'];
+const colors = ['#65715d', '#f6bb67', '#a6c6d5'];
 const rosterLinks = new Map();
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let roster = [];
@@ -49,7 +49,7 @@ function drawMap() {
   const scale = width / 512;
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.clearRect(0, 0, 512, 512);
-  ctx.strokeStyle = '#33464a';
+  ctx.strokeStyle = '#89947c';
   ctx.lineWidth = 1;
   for (const radius of [121, 243]) {
     ctx.beginPath();
@@ -62,7 +62,7 @@ function drawMap() {
     ctx.translate(x, y);
     ctx.rotate(angle);
     ctx.fillStyle = colors[match?.ownerAt(index) ?? 0];
-    ctx.fillRect(-4.7, -2.3, 9.4, 4.6);
+    ctx.fillRect(-5.1, -3.2, 10.2, 6.4);
     ctx.restore();
   }
   const next = match?.nextAddresses() ?? [];
@@ -71,7 +71,7 @@ function drawMap() {
     const [x, y] = geometry(index);
     const same = next[0] === next[1];
     const size = same && side === 1 ? 14 : 9;
-    ctx.strokeStyle = side === 0 ? '#dbfff3' : '#fff1d8';
+    ctx.strokeStyle = side === 0 ? '#ffde9c' : '#d3edfa';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     if (side === 0) ctx.arc(x, y, size, 0, 2 * Math.PI);
@@ -113,6 +113,7 @@ function render(announce = false) {
   if (announce) get('announcement').textContent = `${message} Warrior A has ${countA} ${unit(countA)}. Warrior B has ${countB} ${unit(countB)}.`;
   controls.step.disabled = match.outcome !== null;
   controls.play.textContent = frame !== null ? 'Pause' : match.outcome === null ? 'Play' : 'Replay';
+  get('scope-state').textContent = frame !== null ? 'Running' : match.outcome !== null ? 'Finished' : match.turns ? 'Paused' : 'Ready';
   drawMap();
 }
 
@@ -134,9 +135,9 @@ function reset(announce = true) {
 }
 
 function advance(now) {
-  if (now - lastBatch >= 40) {
+  if (now - lastBatch >= (reducedMotion.matches ? 250 : 90)) {
     lastBatch = now;
-    const batch = reducedMotion.matches ? 4 : 12;
+    const batch = reducedMotion.matches ? 1 : 6;
     for (let i = 0; i < batch && match.outcome === null; i++) lastStep = match.step();
     if (match.outcome !== null) {
       frame = null;
@@ -176,14 +177,33 @@ function activateRosterEntry() {
     if (id === entry.id) link.setAttribute('aria-current', 'true');
     else link.removeAttribute('aria-current');
   }
-  controls.opponent.value = entry.stats.benchmarks[0].id;
-  controls.offset.value = '64';
+  controls.opponent.value = roster.find((other) => other.id !== entry.id)?.id ?? entry.stats.benchmarks[0].id;
+  controls.offset.value = '127';
   controls.first.value = '0';
   get('warrior-name').textContent = entry.title;
+  get('bay-label').textContent = `/ ${entry.id.toUpperCase()}`;
+  get('manual-copy').hidden = true;
+  get('copy-link').textContent = 'Copy link';
   get('byline').textContent = byline(entry.author);
   get('source').textContent = entry.program;
   showQualification(entry);
   reset();
+}
+
+async function copyLink(entry, button) {
+  const url = new URL(location.href);
+  url.hash = entry.id;
+  try {
+    await navigator.clipboard.writeText(url.href);
+    button.textContent = 'Copied';
+    get('announcement').textContent = `Link to ${entry.title} copied.`;
+  } catch {
+    get('manual-copy').hidden = false;
+    const field = get('share-url');
+    field.value = url.href;
+    field.focus();
+    field.select();
+  }
 }
 
 function buildRoster() {
@@ -192,8 +212,15 @@ function buildRoster() {
     const link = element('a', 'roster-card');
     link.href = `#${id}`;
     rosterLinks.set(id, link);
+    const signature = element('span', 'sig');
+    signature.setAttribute('aria-hidden', 'true');
+    for (const [opcode] of entry.code) {
+      const bar = element('i');
+      bar.setAttribute('style', `height:${4 + opcode.charCodeAt(0) % 12}px`);
+      signature.append(bar);
+    }
     link.append(
-      element('span', 'bay-id', id.toUpperCase()),
+      element('span', 'bay-id', `Bay ${id.slice(1)}`), signature,
       element('strong', 'roster-title', title),
       element('span', 'roster-author', byline(author)),
       element('span', 'roster-score', `${stats.wins}/${stats.matches} wins · ${stats.instructions} instructions`),
@@ -203,7 +230,10 @@ function buildRoster() {
       get('match-heading').focus();
     });
     const item = element('li');
-    item.append(link);
+    const copy = element('button', 'card-copy', 'Copy link');
+    copy.setAttribute('aria-label', `Copy link to ${title}`);
+    copy.addEventListener('click', () => copyLink(entry, copy));
+    item.append(link, copy);
     return item;
   });
   get('roster-count').textContent = `${entries.length} ${entries.length === 1 ? 'warrior' : 'warriors'}`;
@@ -215,8 +245,14 @@ async function init() {
     const response = await fetch('./warriors/index.json');
     if (!response.ok) throw new Error('Roster unavailable');
     const data = await response.json();
-    if (data.version !== 1 || !Array.isArray(data.warriors) || data.warriors.length === 0 || data.warriors.length > 33) {
+    if (data.version !== 1 || !Array.isArray(data.warriors) || data.warriors.length > 33) {
       throw new Error('Invalid roster');
+    }
+    if (!data.warriors.length) {
+      get('load-status').textContent = 'Waiting for the first program. Once an entry passes its checks, its replay and program card will appear here.';
+      get('instrument').hidden = true;
+      buildRoster();
+      return;
     }
     roster = data.warriors.map((entry) => ({ ...entry, code: assemble(entry.program) }));
     const benchmarks = element('optgroup');
@@ -228,11 +264,15 @@ async function init() {
     controls.opponent.replaceChildren(benchmarks, warriors);
     controls.offset.replaceChildren(...offsetsFor(16).map((offset) => option(offset, String(offset))));
     buildRoster();
+    get('instrument').hidden = false;
     activateRosterEntry();
-    get('load-status').hidden = true;
+    get('load-panel').hidden = true;
     get('match-details').hidden = false;
     for (const control of Object.values(controls)) control.disabled = false;
   } catch {
+    get('instrument').hidden = true;
+    get('retry').hidden = false;
+    get('retry').addEventListener('click', () => location.reload());
     get('load-status').textContent = 'The roster could not be loaded. Reload to try again.';
     get('readout').textContent = 'Replay unavailable.';
     drawMap();
@@ -240,6 +280,7 @@ async function init() {
   }
 
   controls.play.addEventListener('click', play);
+  get('copy-link').addEventListener('click', () => copyLink(selected, get('copy-link')));
   controls.step.addEventListener('click', () => {
     stop();
     lastStep = match.step();
@@ -248,6 +289,10 @@ async function init() {
   controls.restart.addEventListener('click', () => reset());
   for (const control of [controls.opponent, controls.offset, controls.first]) control.addEventListener('change', () => reset());
   window.addEventListener('hashchange', activateRosterEntry);
+  const pause = () => { stop(); render(); };
+  reducedMotion.addEventListener?.('change', () => { if (reducedMotion.matches) pause(); });
+  document.addEventListener?.('visibilitychange', () => { if (document.hidden) pause(); });
+  if (!location.hash && !reducedMotion.matches && !document.hidden && typeof requestAnimationFrame === 'function') play();
 }
 
 if (typeof ResizeObserver === 'function') new ResizeObserver(drawMap).observe(canvas);
