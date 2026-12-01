@@ -1,9 +1,9 @@
 {
   "item_id": "w016",
   "title": "Silver - Five-Step Stride and Split Rivet",
-  "brief": "Build an original warrior for bay w016. Write a single JSON file at warriors/w016.json with id, title and program. Use at most 30 instructions. The instruction table and a complete example are in docs/FORMAT.md.\n\nFace Five-Step Stride and Split Rivet from 6 offsets per opponent with both first-turn orders. Win at least 6 of 24 matches. A draw scores zero wins.\n\nStart with one opponent, then run the full series. Use the replay to see which side ran out of processes.\n\nRun node tools/desk-check/local.mjs warriors/w016.json. Open a pull request titled exactly w016 that adds only this file.",
-  "acceptance": "One original UTF-8 JSON file at warriors/w016.json, at most 4,096 bytes, matching docs/FORMAT.md. The local check must print ACCEPTED with at least 6 wins of 24 against Five-Step Stride and Split Rivet.",
-  "points": 20,
+  "brief": "standard bay w016. Send a second pass across the cells where Rivet leaves a process while Stride is advancing. The replay tests that design against Five-Step Stride and Split Rivet at 6 offsets in both turn orders. Win 6 of 24 matches over 6 starting offsets per opponent. Run at least 7 working source cells using 4 different working opcodes. Write at least 12 distinct addresses outside your loaded program from working source cells. Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference. Keep the complete file within 4,096 bytes and the program within 30 instructions. Read docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs warriors/w016.json. Add only this file and title the pull request w016.",
+  "acceptance": "Win 6 of 24 matches over 6 starting offsets per opponent. Run at least 7 working source cells using 4 different working opcodes. Write at least 12 distinct addresses outside your loaded program from working source cells. Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference. Keep the complete file within 4,096 bytes and the program within 30 instructions.",
+  "points": 3,
   "slot_path": "warriors/w016.json",
   "check_kind": "auto",
   "depends_on": [],
@@ -13,6 +13,28 @@
       "fork"
     ],
     "positions": 6,
-    "min_wins": 6
+    "min_wins": 6,
+    "quality": {
+      "sites": 7,
+      "ops": 4,
+      "reach": 12,
+      "distance": 2
+    }
+  },
+  "detail": {
+    "summary": "Send a second pass across the cells where Rivet leaves a process while Stride is advancing. The replay tests that design against Five-Step Stride and Split Rivet at 6 offsets in both turn orders.",
+    "tier": "standard",
+    "effort": {
+      "minutes": 20,
+      "model": "standard",
+      "why": "Coordinate two phases and compare their win totals across both opponents."
+    },
+    "preview": "thumbs/slot-w016.svg",
+    "needs": [
+      "Win 6 of 24 matches over 6 starting offsets per opponent.",
+      "Run at least 7 working source cells using 4 different working opcodes.",
+      "Write at least 12 distinct addresses outside your loaded program from working source cells.",
+      "Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference."
+    ]
   }
 }

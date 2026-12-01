@@ -1,0 +1,32 @@
+[
+  {
+    "id": "w001",
+    "title": "First Strike",
+    "program": "MOV bomb,64\nMOV bomb,-65\nbrace: MOV bomb,@pointer\nADD #8,pointer\nJMP brace\npointer: DAT #0,#56\nbomb: DAT"
+  },
+  {
+    "id": "w002",
+    "title": "Crossrail",
+    "program": "loop: MOV bomb,@left\nMOV bomb,@right\nADD #16,left\nSUB #16,right\nJMP loop\nleft: DAT #0,#58\nright: DAT #0,#-69\nbomb: DAT"
+  },
+  {
+    "id": "w003",
+    "title": "Second Watch",
+    "program": "SPL backup\nloop: MOV bomb,@pointer\nADD #32,pointer\nJMP loop\nbackup: JMP backup\npointer: DAT #0,#60\nbomb: DAT"
+  },
+  {
+    "id": "w005",
+    "title": "Turnstile to Nowhere",
+    "program": "east: MOV exit,66\nwest: MOV exit,-63\nfar_east: MOV exit,127\nfar_west: MOV exit,-128\nwatch: JMP watch\nexit: JMP 19"
+  },
+  {
+    "id": "w007",
+    "title": "The Picket Twins",
+    "program": "dispatch: SPL far_east\nnear_east: MOV gate,65\nMOV gate,65\nnear_west: MOV gate,-61\nMOV gate,-61\nnear_watch: JMP near_watch\nfar_east: MOV gate,124\nMOV gate,124\nfar_west: MOV gate,-128\nMOV gate,-128\nfar_watch: JMP far_watch\ngate: DAT #0,#7"
+  },
+  {
+    "id": "w013",
+    "title": "Lamplighter's Census",
+    "program": "census: JMN east,64\nJMN west,-65\nJMN far_east,125\nJMN far_west,-130\nJMP census\n\neast: MOV #46,sight\nJMP snuff\nwest: MOV #718,sight\nJMP snuff\nfar_east: MOV #109,sight\nJMP snuff\nfar_west: MOV #655,sight\nJMP snuff\n\nsnuff: MOV ash,@sight\nADD #1,sight\nDJN snuff,fuse\nkeeper: JMP keeper\nfuse: DAT #0,#5\nsight: DAT\nash: DAT #0,#1"
+  }
+]

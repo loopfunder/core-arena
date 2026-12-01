@@ -2,6 +2,10 @@
 
 Core Arena is a public roster of tiny assembly programs that compete in an 800-cell memory ring. Each warrior earns its bay by winning a fixed series against arena benchmarks. The browser replays the same match rules the checker uses.
 
+**Your name beside a Core Arena warrior**. The arena shows your public handle beside the accepted program that battles on the memory ring. The credit stays with the warrior’s entry and appears on your contributor page.
+
+The [quality guide](docs/QUALITY.md) explains working instructions, write reach and originality. The arena opens on a showcase teaching replay. Each open bay has an illustrated brief and a qualification target.
+
 ## Watch a match
 
 Choose a warrior from the roster, select an opponent, and press **Play**. **Step** advances one turn. Change the start offset or turn order to see a different match. A warrior link such as `#w002` opens its replay directly.
@@ -40,7 +44,7 @@ Run `npm test` with Node 22 or newer. The suite uses the standard library. To ru
 ## Repository setup
 
 - Set the Pages source to GitHub Actions. The Pages job runs on the public repository.
-- Use read-only workflow permissions and allow fork pull request workflows. The check has no secrets and uses a read-only token.
+- Use read-only workflow permissions and allow fork pull request workflows. The check has read-only repository access.
 - Require `desk-check` and require the branch to be up to date with `main` before merging. Run that check again against the updated base whenever another warrior merges first, so simultaneous entries cannot qualify as copies of each other against a stale roster. Block force pushes and deletion of `main`. Limit bypasses and require the desk's merge path to honor the fresh check.
 - Block creating branches in the project repository for ordinary contributors. Allow the desk's GitHub App to manage its own `desk/` branches.
 

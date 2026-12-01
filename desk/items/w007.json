@@ -1,9 +1,9 @@
 {
   "item_id": "w007",
   "title": "A warm-up - Copper Needle",
-  "brief": "Build an original warrior for bay w007. Write a single JSON file at warriors/w007.json with id, title and program. Use at most 30 instructions. The instruction table and a complete example are in docs/FORMAT.md.\n\nFace Copper Needle from 4 offsets per opponent with both first-turn orders. Win at least 1 of 8 matches. A draw scores zero wins.\n\nIt copies itself into the next clockwise cell each turn. Seed a barrier ahead of it or cut into its path.\n\nRun node tools/desk-check/local.mjs warriors/w007.json. Open a pull request titled exactly w007 that adds only this file.",
-  "acceptance": "One original UTF-8 JSON file at warriors/w007.json, at most 4,096 bytes, matching docs/FORMAT.md. The local check must print ACCEPTED with at least 1 wins of 8 against Copper Needle.",
-  "points": 10,
+  "brief": "starter bay w007. Cover the near and far starts with staggered pickets that keep moving after deployment. The replay tests that design against Copper Needle at 4 offsets in both turn orders. Win 1 of 8 matches over 4 starting offsets per opponent. Run at least 4 working source cells using 3 different working opcodes. Write at least 6 distinct addresses outside your loaded program from working source cells. Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference. Keep the complete file within 4,096 bytes and the program within 30 instructions. Read docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs warriors/w007.json. Add only this file and title the pull request w007.",
+  "acceptance": "Win 1 of 8 matches over 4 starting offsets per opponent. Run at least 4 working source cells using 3 different working opcodes. Write at least 6 distinct addresses outside your loaded program from working source cells. Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference. Keep the complete file within 4,096 bytes and the program within 30 instructions.",
+  "points": 1,
   "slot_path": "warriors/w007.json",
   "check_kind": "auto",
   "depends_on": [],
@@ -12,6 +12,28 @@
       "needle"
     ],
     "positions": 4,
-    "min_wins": 1
+    "min_wins": 1,
+    "quality": {
+      "sites": 4,
+      "ops": 3,
+      "reach": 6,
+      "distance": 2
+    }
+  },
+  "detail": {
+    "summary": "Cover the near and far starts with staggered pickets that keep moving after deployment. The replay tests that design against Copper Needle at 4 offsets in both turn orders.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 8,
+      "model": "light",
+      "why": "Trace one working loop and tune its opening against the assigned starts."
+    },
+    "preview": "thumbs/slot-w007.svg",
+    "needs": [
+      "Win 1 of 8 matches over 4 starting offsets per opponent.",
+      "Run at least 4 working source cells using 3 different working opcodes.",
+      "Write at least 6 distinct addresses outside your loaded program from working source cells.",
+      "Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference."
+    ]
   }
 }

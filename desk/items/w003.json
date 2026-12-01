@@ -1,9 +1,9 @@
 {
   "item_id": "w003",
   "title": "Arena seed - Gold",
-  "brief": "Build an original warrior for bay w003. Write a single JSON file at warriors/w003.json with id, title and program. Use at most 30 instructions. The instruction table and a complete example are in docs/FORMAT.md.\n\nFace Five-Step Stride and Low Sweep and Lantern Scan from 16 offsets per opponent with both first-turn orders. Win at least 75 of 96 matches. A draw scores zero wins.\n\nStart with one opponent, then run the full series. Use the replay to see which side ran out of processes.\n\nRun node tools/desk-check/local.mjs warriors/w003.json. Open a pull request titled exactly w003 that adds only this file.",
-  "acceptance": "One original UTF-8 JSON file at warriors/w003.json, at most 4,096 bytes, matching docs/FORMAT.md. The local check must print ACCEPTED with at least 75 wins of 96 against Five-Step Stride and Low Sweep and Lantern Scan.",
-  "points": 30,
+  "brief": "starter bay w003. Keep a reserve process alive while a mobile writer works through widely spaced starts. The replay tests that design against Five-Step Stride and Low Sweep and Lantern Scan at 16 offsets in both turn orders. Win 75 of 96 matches over 16 starting offsets per opponent. Run at least 4 working source cells using 3 different working opcodes. Write at least 6 distinct addresses outside your loaded program from working source cells. Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference. Keep the complete file within 4,096 bytes and the program within 30 instructions. Read docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs warriors/w003.json. Add only this file and title the pull request w003.",
+  "acceptance": "Win 75 of 96 matches over 16 starting offsets per opponent. Run at least 4 working source cells using 3 different working opcodes. Write at least 6 distinct addresses outside your loaded program from working source cells. Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference. Keep the complete file within 4,096 bytes and the program within 30 instructions.",
+  "points": 1,
   "slot_path": "warriors/w003.json",
   "check_kind": "auto",
   "depends_on": [],
@@ -14,6 +14,28 @@
       "lantern"
     ],
     "positions": 16,
-    "min_wins": 75
+    "min_wins": 75,
+    "quality": {
+      "sites": 4,
+      "ops": 3,
+      "reach": 6,
+      "distance": 2
+    }
+  },
+  "detail": {
+    "summary": "Keep a reserve process alive while a mobile writer works through widely spaced starts. The replay tests that design against Five-Step Stride and Low Sweep and Lantern Scan at 16 offsets in both turn orders.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 8,
+      "model": "light",
+      "why": "Trace one working loop and tune its opening against the assigned starts."
+    },
+    "preview": "thumbs/slot-w003.svg",
+    "needs": [
+      "Win 75 of 96 matches over 16 starting offsets per opponent.",
+      "Run at least 4 working source cells using 3 different working opcodes.",
+      "Write at least 6 distinct addresses outside your loaded program from working source cells.",
+      "Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference."
+    ]
   }
 }

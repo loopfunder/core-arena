@@ -1,0 +1,5 @@
+{
+  "id": "w004",
+  "title": "Switchback Relay",
+  "program": "MOV gate,63\nturn: MOV gate,@head\nADD #5,head\nDJN turn,count\nSUB #31,head\nMOV #4,count\nJMP turn\ncount: DAT #0,#4\nhead: DAT #0,#62\ngate: DAT"
+}

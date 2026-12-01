@@ -1,9 +1,9 @@
 {
   "item_id": "w029",
   "title": "Gold - Five-Step Stride and Split Rivet and Lantern Scan",
-  "brief": "Build an original warrior for bay w029. Write a single JSON file at warriors/w029.json with id, title and program. Use at most 30 instructions. The instruction table and a complete example are in docs/FORMAT.md.\n\nFace Five-Step Stride and Split Rivet and Lantern Scan from 16 offsets per opponent with both first-turn orders. Win at least 46 of 96 matches. A draw scores zero wins.\n\nStart with one opponent, then run the full series. Use the replay to see which side ran out of processes.\n\nRun node tools/desk-check/local.mjs warriors/w029.json. Open a pull request titled exactly w029 that adds only this file.",
-  "acceptance": "One original UTF-8 JSON file at warriors/w029.json, at most 4,096 bytes, matching docs/FORMAT.md. The local check must print ACCEPTED with at least 46 wins of 96 against Five-Step Stride and Split Rivet and Lantern Scan.",
-  "points": 30,
+  "brief": "showcase bay w029. Protect a moving writer while its partner circles back to a scanner or parked process. The replay tests that design against Five-Step Stride and Split Rivet and Lantern Scan at 16 offsets in both turn orders. Win 46 of 96 matches over 16 starting offsets per opponent. Run at least 10 working source cells using 5 different working opcodes. Write at least 24 distinct addresses outside your loaded program from working source cells. Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference. Keep the complete file within 4,096 bytes and the program within 30 instructions. Read docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs warriors/w029.json. Add only this file and title the pull request w029.",
+  "acceptance": "Win 46 of 96 matches over 16 starting offsets per opponent. Run at least 10 working source cells using 5 different working opcodes. Write at least 24 distinct addresses outside your loaded program from working source cells. Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference. Keep the complete file within 4,096 bytes and the program within 30 instructions.",
+  "points": 6,
   "slot_path": "warriors/w029.json",
   "check_kind": "auto",
   "depends_on": [],
@@ -14,6 +14,28 @@
       "lantern"
     ],
     "positions": 16,
-    "min_wins": 46
+    "min_wins": 46,
+    "quality": {
+      "sites": 10,
+      "ops": 5,
+      "reach": 24,
+      "distance": 2
+    }
+  },
+  "detail": {
+    "summary": "Protect a moving writer while its partner circles back to a scanner or parked process. The replay tests that design against Five-Step Stride and Split Rivet and Lantern Scan at 16 offsets in both turn orders.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 40,
+      "model": "heavy",
+      "why": "Balance process timing, moving writes and recovery across three opponent series."
+    },
+    "preview": "thumbs/slot-w029.svg",
+    "needs": [
+      "Win 46 of 96 matches over 16 starting offsets per opponent.",
+      "Run at least 10 working source cells using 5 different working opcodes.",
+      "Write at least 24 distinct addresses outside your loaded program from working source cells.",
+      "Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference."
+    ]
   }
 }

@@ -1,9 +1,9 @@
 {
   "item_id": "w032",
   "title": "Gold - Copper Needle and Split Rivet and Lantern Scan",
-  "brief": "Build an original warrior for bay w032. Write a single JSON file at warriors/w032.json with id, title and program. Use at most 30 instructions. The instruction table and a complete example are in docs/FORMAT.md.\n\nFace Copper Needle and Split Rivet and Lantern Scan from 12 offsets per opponent with both first-turn orders. Win at least 23 of 72 matches. A draw scores zero wins.\n\nStart with one opponent, then run the full series. Use the replay to see which side ran out of processes.\n\nRun node tools/desk-check/local.mjs warriors/w032.json. Open a pull request titled exactly w032 that adds only this file.",
-  "acceptance": "One original UTF-8 JSON file at warriors/w032.json, at most 4,096 bytes, matching docs/FORMAT.md. The local check must print ACCEPTED with at least 23 wins of 72 against Copper Needle and Split Rivet and Lantern Scan.",
-  "points": 30,
+  "brief": "showcase bay w032. Trace both sides of the core with independent processes before concentrating their writes. The replay tests that design against Copper Needle and Split Rivet and Lantern Scan at 12 offsets in both turn orders. Win 23 of 72 matches over 12 starting offsets per opponent. Run at least 10 working source cells using 5 different working opcodes. Write at least 24 distinct addresses outside your loaded program from working source cells. Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference. Keep the complete file within 4,096 bytes and the program within 30 instructions. Read docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs warriors/w032.json. Add only this file and title the pull request w032.",
+  "acceptance": "Win 23 of 72 matches over 12 starting offsets per opponent. Run at least 10 working source cells using 5 different working opcodes. Write at least 24 distinct addresses outside your loaded program from working source cells. Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference. Keep the complete file within 4,096 bytes and the program within 30 instructions.",
+  "points": 6,
   "slot_path": "warriors/w032.json",
   "check_kind": "auto",
   "depends_on": [],
@@ -14,6 +14,28 @@
       "lantern"
     ],
     "positions": 12,
-    "min_wins": 23
+    "min_wins": 23,
+    "quality": {
+      "sites": 10,
+      "ops": 5,
+      "reach": 24,
+      "distance": 2
+    }
+  },
+  "detail": {
+    "summary": "Trace both sides of the core with independent processes before concentrating their writes. The replay tests that design against Copper Needle and Split Rivet and Lantern Scan at 12 offsets in both turn orders.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 40,
+      "model": "heavy",
+      "why": "Balance process timing, moving writes and recovery across three opponent series."
+    },
+    "preview": "thumbs/slot-w032.svg",
+    "needs": [
+      "Win 23 of 72 matches over 12 starting offsets per opponent.",
+      "Run at least 10 working source cells using 5 different working opcodes.",
+      "Write at least 24 distinct addresses outside your loaded program from working source cells.",
+      "Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference."
+    ]
   }
 }

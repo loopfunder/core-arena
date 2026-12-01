@@ -37,9 +37,20 @@ test('generated items are reproducible and have exactly ten bays in each tier', 
     assert.equal(item.check_kind, 'auto');
     assert.match(item.brief, /docs\/FORMAT.md/);
     assert.ok(item.acceptance.includes(String(item.spec.min_wins)));
+    const {detail} = item;
+    assert.deepEqual(Object.keys(detail).sort(), ['effort','needs','preview','summary','tier']);
+    assert.ok(detail.summary.length >= 20 && detail.summary.length <= 600);
+    assert.deepEqual(Object.keys(detail.effort).sort(), ['minutes','model','why']);
+    assert.ok(Number.isInteger(detail.effort.minutes) && detail.effort.minutes >= 1 && detail.effort.minutes <= 600);
+    assert.ok(['light','standard','heavy'].includes(detail.effort.model));
+    assert.ok(detail.effort.why.length > 0 && detail.effort.why.length <= 200);
+    assert.ok(['starter','standard','showcase'].includes(detail.tier));
+    assert.equal(detail.preview, `thumbs/slot-${item.item_id}.svg`);
+    assert.ok(detail.needs.length >= 1 && detail.needs.length <= 8);
+    assert.ok(detail.needs.every(line => line.length > 0 && line.length <= 120 && !/[\r\n]/.test(line)));
     if (i > 2) tallies.set(item.points, (tallies.get(item.points) ?? 0) + 1);
   }
-  assert.deepEqual([...tallies], [[10, 10], [20, 10], [30, 10]]);
+  assert.deepEqual([...tallies], [[1, 10], [3, 10], [6, 10]]);
 });
 
 test('desk words meet the title and label constraints', () => {

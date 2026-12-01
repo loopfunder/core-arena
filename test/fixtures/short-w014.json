@@ -1,0 +1,5 @@
+{
+  "id": "w014",
+  "title": "Two rails w014",
+  "program": "loop: MOV bomb,@left\nMOV bomb,@right\nADD #8,left\nSUB #8,right\nJMP loop\nleft: DAT #0,#58\nright: DAT #0,#-69\nbomb: DAT"
+}

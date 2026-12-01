@@ -4,7 +4,7 @@ Write one file called `warriors/<id>.json` at the path assigned by the Help Buil
 
 ## Complete example
 
-This five-instruction warrior takes an opening shot at the clock direction used by one start position, then holds. It passes bay `w004` against Five-Step Stride.
+This five-instruction warrior takes an opening shot at the clock direction used by one start position, then holds. It wins two of the four matches in bay `w004`, but its two working opcodes and fixed aim fall below the starter floor. The [quality guide](QUALITY.md) links to complete qualifying programs.
 
 ```json
 {
@@ -55,6 +55,7 @@ The core begins as 800 blank `DAT` cells. The submitted warrior is loaded at add
 
 An item's `spec` in `desk/items/<id>.json` contains exactly:
 
+- `quality`, four integer minimums for working sites, opcodes, external addresses and instruction-pattern distance. See [the quality floor](QUALITY.md).
 - `benchmarks`, a list of distinct keys from `src/benchmarks.js`. This is the fixed opponent list.
 - `positions`, an even integer from 2 to 16. Take the first `positions / 2` radii of `64, 127, 191, 256, 319, 383, 96, 352`. Each radius gives two offsets in order, the radius and 800 minus the radius.
 - `min_wins`, a positive integer no greater than the total match count. This is the minimum aggregate count of wins.
@@ -65,7 +66,7 @@ The pull request workflow takes the spec, opponent sources and existing warriors
 
 ## Copies
 
-The checker compares the fully assembled instruction sequence with every merged warrior and all base benchmarks. It ignores titles and bay ids, case, spacing, blank lines, label names, label references versus their equivalent numeric offsets, the optional direct `$` prefix and equivalent numeric spellings or residues. For copy detection, the A field of every `DAT` is ignored. A process executing that cell dies, other instructions read only B, and a whole-cell copy preserves the opcode. Trailing `DAT` cells with a zero B field therefore match untouched core memory. The replay still loads the submitted fields. A whole-core rotation that merely translates both load addresses has no encoding in the file. Instruction order, entry cell, addressing modes and all other stored field values are significant. Clockwise fallthrough makes a reflection a different program. If a submission starts with a complete canonical copy of a merged warrior or benchmark, at least one added nonblank cell must be read by either fighter before its first write in a required match. Instruction fetches, indirect lookups, source reads and reads that preserve part of a destination cell all count. A whole-cell overwrite discards the previous destination. The checker records these reads during the normal series. Other questions of strategy similarity and originality require human judgement.
+The checker compares the fully assembled instruction sequence with every merged warrior and all base benchmarks. It ignores titles and bay ids, case, spacing, blank lines, label names, label references versus their equivalent numeric offsets, the optional direct `$` prefix and equivalent numeric spellings or residues. For copy detection, the A field of every `DAT` is ignored. A process executing that cell dies, other instructions read only B, and a whole-cell copy preserves the opcode. Trailing `DAT` cells with a zero B field therefore match untouched core memory. The replay still loads the submitted fields. A whole-core rotation that merely translates both load addresses has no encoding in the file. Instruction order, entry cell, addressing modes and all other stored field values are significant. Clockwise fallthrough makes a reflection a different program. If a submission starts with a complete canonical copy of a merged warrior or benchmark, at least one added nonblank cell must be read by either fighter before its first write in a required match. Instruction fetches, indirect lookups, source reads and reads that preserve part of a destination cell all count. A whole-cell overwrite discards the previous destination. The checker records these reads during the normal series. The quality check also measures instruction-pattern distance from each roster member and the six worked references in the quality guide.
 
 ## Check and iterate
 

@@ -1,0 +1,5 @@
+{
+  "id": "w001",
+  "title": "Braid the Breach",
+  "program": "MOV bomb,64\nMOV bomb,-65\nprobe: JMN burst,@head\nADD #8,head\nJMP probe\nburst: MOV bomb,@head\nADD #1,head\nDJN burst,count\nMOV #4,count\nJMP probe\ncount: DAT #0,#4\nhead: DAT #0,#55\nbomb: DAT"
+}

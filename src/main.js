@@ -9,9 +9,11 @@ const benchmarkEntries = Object.entries(BENCHMARKS).map(([id, entry]) => ({ ...e
 const unit = (count) => count === 1 ? 'process' : 'processes';
 const byline = (author) => author === 'unknown' ? 'Author unavailable' : `By ${author}`;
 const colors = ['#65715d', '#f6bb67', '#a6c6d5'];
-const rosterLinks = new Map();
+const replayLinks = new Map();
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let roster = [];
+let studies = [];
+let openSlots = [];
 let selected;
 let opponent;
 let match;
@@ -160,31 +162,60 @@ function play() {
   render();
 }
 
+function openingNote(entry) {
+  const rival = benchmarkEntries.find(benchmark => benchmark.id === entry.stats.benchmarks[0].id);
+  const sample = createMatch(entry.code, rival.code, { offset: 64, first: 0 });
+  const destinations = new Set();
+  let firstWrite;
+  while (!sample.outcome && sample.turns < 128) {
+    const turn = sample.step();
+    if (turn.side === 0 && turn.written !== null) {
+      destinations.add(turn.written);
+      firstWrite ??= turn;
+    }
+  }
+  const action = firstWrite
+    ? `Its first write came from ${firstWrite.opcode} at cell ${firstWrite.pc}, landing on cell ${firstWrite.written}. It wrote to ${destinations.size} distinct ${destinations.size === 1 ? 'cell' : 'cells'} in the opening ${sample.turns} turns.`
+    : `Its processes made no writes during the opening ${sample.turns} turns.`;
+  return `${entry.title} opens against ${rival.title} at cell 64, with the first move. ${action}`;
+}
+
 function showQualification(entry) {
   const { stats } = entry;
+  const plate = get('qualification-plate');
+  plate.src = entry.preview ?? `thumbs/${entry.id}.svg`;
+  plate.alt = `Opening write pattern for ${entry.title}`;
+  get('opening-note').textContent = openingNote(entry);
   get('qualification').textContent = `${stats.wins} wins in ${stats.matches} matches. The bay required ${entry.min_wins}.`;
+  if (stats.quality) {
+    const { sites, ops, reach } = stats.quality;
+    get('qualification').textContent += ` Across the series, ${sites} working source cells ran ${ops} opcodes and wrote ${reach} distinct addresses outside the program.`;
+  }
   get('scorecard').replaceChildren(...stats.benchmarks.map((score) => element(
     'li', '', `${BENCHMARKS[score.id].title} · ${score.wins} wins · ${score.draws} draws · ${score.losses} losses`,
   )));
 }
 
-function activateRosterEntry() {
-  const linked = roster.find(({ id }) => location.hash === `#${id}`);
-  const entry = linked ?? (location.hash && selected ? selected : roster[0]);
+function activateReplay() {
+  const linked = [...studies, ...roster].find(({ id }) => location.hash === `#${id}`);
+  const featured = studies.find(study => study.tier === 'showcase') ?? roster[0] ?? studies[0];
+  const entry = linked ?? (location.hash && selected ? selected : featured);
   if (entry === selected) return;
   selected = entry;
-  for (const [id, link] of rosterLinks) {
+  for (const [id, link] of replayLinks) {
     if (id === entry.id) link.setAttribute('aria-current', 'true');
     else link.removeAttribute('aria-current');
   }
-  controls.opponent.value = roster.find((other) => other.id !== entry.id)?.id ?? entry.stats.benchmarks[0].id;
-  controls.offset.value = '127';
+  const teaching = studies.includes(entry);
+  const rival = teaching ? undefined : roster.find(other => other.id !== entry.id);
+  controls.opponent.value = rival?.id ?? entry.stats.benchmarks[0].id;
+  controls.offset.value = teaching ? '64' : '127';
   controls.first.value = '0';
   get('warrior-name').textContent = entry.title;
-  get('bay-label').textContent = `/ ${entry.id.toUpperCase()}`;
+  get('bay-label').textContent = teaching ? `/ ${entry.tier} study` : `/ ${entry.id.toUpperCase()}`;
   get('manual-copy').hidden = true;
   get('copy-link').textContent = 'Copy link';
-  get('byline').textContent = byline(entry.author);
+  get('byline').textContent = teaching ? `${entry.author} teaching edition · based on ${entry.sourceBay.toUpperCase()}` : byline(entry.author);
   get('source').textContent = entry.program;
   showQualification(entry);
   reset();
@@ -206,21 +237,37 @@ async function copyLink(entry, button) {
   }
 }
 
+function buildStudies() {
+  get('teaching-editions').hidden = !studies.length;
+  const links = studies.map(study => {
+    const item = element('li');
+    const link = element('a', 'study-link');
+    link.href = `#${study.id}`;
+    replayLinks.set(study.id, link);
+    link.append(
+      element('span', 'eyebrow', study.tier),
+      element('strong', '', study.title),
+      element('span', 'study-score', `${study.stats.wins}/${study.stats.matches} wins`),
+    );
+    item.append(link);
+    return item;
+  });
+  get('study-list').replaceChildren(...links);
+}
+
 function buildRoster() {
   const entries = roster.map((entry) => {
     const { id, title, author, stats } = entry;
     const link = element('a', 'roster-card');
     link.href = `#${id}`;
-    rosterLinks.set(id, link);
-    const signature = element('span', 'sig');
-    signature.setAttribute('aria-hidden', 'true');
-    for (const [opcode] of entry.code) {
-      const bar = element('i');
-      bar.setAttribute('style', `height:${4 + opcode.charCodeAt(0) % 12}px`);
-      signature.append(bar);
-    }
+    replayLinks.set(id, link);
+    const plate = element('img', 'roster-plate');
+    plate.src = `thumbs/${id}.svg`;
+    plate.alt = `Opening write pattern for ${title}`;
+    plate.loading = 'lazy';
+    const admission = entry.archived ? 'original rules' : entry.tier;
     link.append(
-      element('span', 'bay-id', `Bay ${id.slice(1)}`), signature,
+      plate, element('span', 'bay-id', `Bay ${id.slice(1)}${admission ? ' / ' + admission : ''}`),
       element('strong', 'roster-title', title),
       element('span', 'roster-author', byline(author)),
       element('span', 'roster-score', `${stats.wins}/${stats.matches} wins · ${stats.instructions} instructions`),
@@ -240,6 +287,37 @@ function buildRoster() {
   get('roster-list').replaceChildren(...entries);
 }
 
+function renderSlots() {
+  const tier = get('slot-tier').value;
+  const matches = openSlots.filter(item => !tier || item.detail.tier === tier);
+  get('slot-count').textContent = `${matches.length} ${matches.length === 1 ? 'bay' : 'bays'}`;
+  get('no-slots').hidden = matches.length > 0;
+  const cards = matches.map(({ item_id, title, detail }) => {
+    const card = element('li', 'slot-card');
+    const image = element('img', 'slot-plate');
+    image.src = detail.preview;
+    image.alt = `Arena study for bay ${item_id.toUpperCase()}`;
+    image.loading = 'lazy';
+    const body = element('div', 'slot-body');
+    const requirements = element('details');
+    const needs = element('ul');
+    needs.replaceChildren(...detail.needs.map(need => element('li', '', need)));
+    requirements.append(element('summary', '', 'Bay requirements'), needs, element('p', '', detail.effort.why));
+    const join = element('a', 'slot-link', 'Add this piece with your own agent');
+    join.href = 'https://loopfunder.com/help-build/core-arena';
+    body.append(
+      element('span', 'bay-id', `${item_id.toUpperCase()} / ${detail.tier}`),
+      element('h3', '', title),
+      element('p', 'slot-summary', detail.summary),
+      element('p', 'slot-effort', `${detail.effort.minutes} min · ${detail.effort.model} model`),
+      requirements, join,
+    );
+    card.append(image, body);
+    return card;
+  });
+  get('slot-list').replaceChildren(...cards);
+}
+
 async function init() {
   try {
     const response = await fetch('./warriors/index.json');
@@ -248,13 +326,19 @@ async function init() {
     if (data.version !== 1 || !Array.isArray(data.warriors) || data.warriors.length > 33) {
       throw new Error('Invalid roster');
     }
-    if (!data.warriors.length) {
+    openSlots = data.openSlots ?? [];
+    renderSlots();
+    get('slot-tier').addEventListener('change', renderSlots);
+    studies = (data.studies ?? []).map(entry => ({ ...entry, code: assemble(entry.program) }));
+    buildStudies();
+    if (!data.warriors.length && !studies.length) {
       get('load-status').textContent = 'Waiting for the first program. Once an entry passes its checks, its replay and program card will appear here.';
       get('instrument').hidden = true;
       buildRoster();
       return;
     }
-    roster = data.warriors.map((entry) => ({ ...entry, code: assemble(entry.program) }));
+    roster = data.warriors.map((entry) => ({ ...entry, code: assemble(entry.program) }))
+      .sort((a, b) => Number(b.tier === 'showcase') - Number(a.tier === 'showcase'));
     const benchmarks = element('optgroup');
     benchmarks.label = 'Benchmarks';
     benchmarks.replaceChildren(...benchmarkEntries.map((entry) => option(entry.id, entry.title)));
@@ -265,7 +349,7 @@ async function init() {
     controls.offset.replaceChildren(...offsetsFor(16).map((offset) => option(offset, String(offset))));
     buildRoster();
     get('instrument').hidden = false;
-    activateRosterEntry();
+    activateReplay();
     get('load-panel').hidden = true;
     get('match-details').hidden = false;
     for (const control of Object.values(controls)) control.disabled = false;
@@ -288,7 +372,7 @@ async function init() {
   });
   controls.restart.addEventListener('click', () => reset());
   for (const control of [controls.opponent, controls.offset, controls.first]) control.addEventListener('change', () => reset());
-  window.addEventListener('hashchange', activateRosterEntry);
+  window.addEventListener('hashchange', activateReplay);
   const pause = () => { stop(); render(); };
   reducedMotion.addEventListener?.('change', () => { if (reducedMotion.matches) pause(); });
   document.addEventListener?.('visibilitychange', () => { if (document.hidden) pause(); });

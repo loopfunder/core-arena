@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 import { credit, addedCredit } from './history.mjs';
-import { loadProject } from '../desk-check/lib/common.mjs';
+import { makeThumbs } from '../make-thumbs.mjs';
+import { isArchivedWarrior } from '../desk-check/template-check.mjs';
+import { loadProject, readBaseJson } from '../desk-check/lib/common.mjs';
 // Build the public roster. GitHub Pages runs this on main with full history
 // so credit comes from the commit that added each file most recently.
 // Use --no-history for a preview without repository metadata.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkWarrior, ID_RE, loadSpec, parseWarriorData, readLimitedText } from '../desk-check/warrior.mjs';
+import { checkWarrior, ID_RE, loadSpec, parseWarriorData, readLimitedText, teachingPrograms } from '../desk-check/warrior.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export { handleFrom, parseLog } from './history.mjs';
@@ -17,18 +19,25 @@ export function authorFrom(record) {
 
 // Entries carry file data and optional trusted addition metadata.
 export function buildWarriorsIndex(entries, { specsDir = join(ROOT, 'desk/items') } = {}) {
+  const reserved = new Set(readBaseJson(join(specsDir, '..', 'kit.json')).seedIds);
+  const items = readdirSync(specsDir).filter(name => /^w[0-9]{3}\.json$/.test(name)).sort()
+    .map(name => readBaseJson(join(specsDir, name)));
+  const byId = new Map(items.map(item => [item.item_id, item]));
   const warriors = [];
   const skipped = [];
   for (const entry of [...entries].sort((a, b) => a.file.localeCompare(b.file))) {
     const id = entry.file.replace(/\.json$/, '');
     try {
       const spec = loadSpec(specsDir, id);
-      const result = checkWarrior(entry.text, { expectedId: id, spec });
+      const archived = isArchivedWarrior(specsDir, id, entry.text);
+      const result = checkWarrior(entry.text, { expectedId: id, spec, archived });
       if (!result.ok) throw new Error(result.errors[0]);
       const { data } = parseWarriorData(entry.text, { expectedId: id });
       warriors.push({
-        ...data,
+        ...data, archived,
         author: authorFrom(entry) ?? 'unknown',
+        preview: `thumbs/${id}.svg`,
+        tier: byId.get(id).detail.tier,
         positions: spec.positions,
         min_wins: spec.min_wins,
         stats: result.stats,
@@ -37,7 +46,23 @@ export function buildWarriorsIndex(entries, { specsDir = join(ROOT, 'desk/items'
       skipped.push({ file: entry.file, reason: error.message });
     }
   }
-  return { index: { version: 1, generated_by: 'tools/registry/build-warriors-index.mjs', warriors }, skipped };
+  const filled = new Set(warriors.map(warrior => warrior.id));
+  const openSlots = items.filter(item => !filled.has(item.item_id) && !reserved.has(item.item_id));
+  const editions = teachingPrograms();
+  const studies = editions.map((edition, i) => {
+    const data = JSON.parse(edition.text);
+    const item = byId.get(data.id);
+    const tierSlot = byId.get(['w004', 'w014', 'w024'][i]);
+    const spec = {...item.spec, quality:tierSlot.spec.quality};
+    const result = checkWarrior(edition.text, {
+      expectedId:data.id, spec, studies:editions.filter(other => other !== edition),
+    });
+    if (!result.ok) throw new Error(`Teaching edition ${data.id}: ${result.errors[0]}`);
+    return {...data, id:edition.name, sourceBay:data.id, author:'Core Arena',
+      preview:`thumbs/${edition.name}.svg`, tier:tierSlot.detail.tier,
+      positions:spec.positions, min_wins:spec.min_wins, stats:result.stats};
+  });
+  return { index: { version: 1, generated_by: 'tools/registry/build-warriors-index.mjs', warriors, openSlots, studies }, skipped };
 }
 
 export function serialize(index) {
@@ -69,7 +94,9 @@ export function main() {
   try {
     prev = readFileSync(target, 'utf8');
   } catch {}
-  if (process.argv.includes('--check')) {
+  const check = process.argv.includes('--check');
+  makeThumbs(ROOT, { check });
+  if (check) {
     if (prev !== next) {
       console.log('warriors/index.json is out of date');
       process.exit(1);

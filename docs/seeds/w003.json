@@ -1,0 +1,5 @@
+{
+  "id": "w003",
+  "title": "Second Watch Relief",
+  "program": "SPL relief\nloop: MOV bomb,@pointer\nADD #32,pointer\nJMP loop\nrelief: MOV bomb,@reserve\nSUB #32,reserve\nDJN relief,count\nMOV #4,count\nJMZ shift,@reserve\nMOV bomb,@reserve\nshift: SUB #1,reserve\nJMP relief\ncount: DAT #0,#4\npointer: DAT #0,#51\nreserve: DAT #0,#-76\nbomb: DAT"
+}

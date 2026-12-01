@@ -1,0 +1,5 @@
+{
+  "id": "w002",
+  "title": "Crossrail Exchange",
+  "program": "loop: MOV bomb,@left\nMOV bomb,@right\nADD #16,left\nSUB #16,right\nDJN loop,period\nMOV #5,period\nADD #1,right\nJMN loop,@left\nMOV bomb,@right\nJMP loop\nperiod: DAT #0,#5\nleft: DAT #0,#53\nright: DAT #0,#-76\nbomb: DAT"
+}

@@ -12,6 +12,8 @@ import { BENCHMARKS } from '../../src/benchmarks.js';
 import { decodeUtf8, readBoundedFile, finish, safeText, summary } from './lib/common.mjs';
 import { parseStrictJson } from './lib/strict-json.mjs';
 
+import { patternDistance } from './lib/pattern.mjs';
+
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const MAX_BYTES = 4096;
 export const MAX_STEPS = 256000;
@@ -19,7 +21,7 @@ export const SLOT_COUNT = 33;
 export const ID_RE = /^w(?:00[1-9]|0[12][0-9]|03[0-3])$/;
 const TITLE_RE = /^[A-Za-z0-9](?:[A-Za-z0-9 '-]{0,58}[A-Za-z0-9])?$/;
 const TOP_KEYS = ['id', 'title', 'program'];
-const SPEC_KEYS = ['benchmarks', 'positions', 'min_wins'];
+const SPEC_KEYS = ['benchmarks', 'positions', 'min_wins', 'quality'];
 const assembledBenchmarks = new Map(
   Object.entries(BENCHMARKS).map(([id, { program }]) => [id, assemble(program)]),
 );
@@ -35,7 +37,10 @@ function isId(id) {
 }
 
 export function validateSpec(spec) {
-  if (!hasExactKeys(spec, SPEC_KEYS)) return 'item spec must have exactly benchmarks, positions and min_wins';
+  if (!hasExactKeys(spec, SPEC_KEYS)) return 'item spec must have exactly benchmarks, positions, min_wins and quality';
+  const caps = {sites:30, ops:8, reach:799, distance:30};
+  if (!hasExactKeys(spec.quality, Object.keys(caps)) || Object.entries(caps).some(([key, cap]) =>
+    !Number.isInteger(spec.quality[key]) || spec.quality[key] < 1 || spec.quality[key] > cap)) return 'invalid item spec quality limits';
   if (!Array.isArray(spec.benchmarks) || spec.benchmarks.length < 1 || spec.benchmarks.length > assembledBenchmarks.size
     || spec.benchmarks.some((id) => !assembledBenchmarks.has(id))
     || new Set(spec.benchmarks).size !== spec.benchmarks.length) {
@@ -62,7 +67,7 @@ export function loadSpec(dir, id) {
   let item;
   try {
     item = parseStrictJson(readLimitedText(join(dir, `${id}.json`)), {
-      maxLength: MAX_BYTES, maxDepth: 4, integerFields: { spec: { positions: true, min_wins: true } },
+      maxLength: MAX_BYTES, maxDepth: 4, integerFields: { spec: { positions: true, min_wins: true, quality: {sites:true, ops:true, reach:true, distance:true} } },
     });
   } catch (error) {
     const reason = error.code === 'ENOENT' ? 'no item spec found' : safeText(error.message);
@@ -120,15 +125,24 @@ export function loadExistingKeys(dir, { skipName } = {}) {
 
 function qualify(program, spec, maxSteps, initialReads) {
   const stats = { instructions: program.length, wins: 0, draws: 0, losses: 0, matches: 0, turns: 0, benchmarks: [] };
+  const sites = new Set(), ops = new Set(), reach = new Set();
   const offsets = offsetsFor(spec.positions);
   for (const id of spec.benchmarks) {
     const score = { id, wins: 0, draws: 0, losses: 0, matches: offsets.length * 2 };
     for (const offset of offsets) {
       for (const first of [0, 1]) {
         const match = createMatch(program, assembledBenchmarks.get(id), { offset, first, initialReads });
+        const lost = new Uint8Array(program.length);
         for (let turn = 0; turn < TURN_LIMIT && match.outcome === null; turn++) {
           if (stats.turns >= maxSteps) throw new Error('too large to verify: the total match turn budget was exhausted');
-          match.step();
+          const {side, pc, opcode, written} = match.step();
+          if (side === 0 && pc < program.length && !lost[pc] && opcode === program[pc][0]
+            && opcode !== 'DAT' && opcode !== 'NOP') {
+            sites.add(pc);
+            ops.add(opcode);
+            if (written !== null && written >= program.length) reach.add(written);
+          }
+          if (side === 1 && written !== null && written < program.length) lost[written] = 1;
           stats.turns++;
         }
         const result = match.outcome === 'A' ? 'wins' : match.outcome === 'B' ? 'losses' : 'draws';
@@ -139,20 +153,26 @@ function qualify(program, spec, maxSteps, initialReads) {
     }
     stats.benchmarks.push(score);
   }
+  stats.quality = {sites:sites.size, ops:ops.size, reach:reach.size};
   return stats;
 }
 
-export function checkWarrior(text, { expectedId, spec, existing = [], maxSteps = MAX_STEPS } = {}) {
+export function checkWarrior(text, { expectedId, spec, existing = [], studies = [], archived = false, maxSteps = MAX_STEPS } = {}) {
   const rejected = (reason, stats = null) => ({ ok: false, errors: [reason], stats });
   const specError = validateSpec(spec);
   if (specError) return rejected(specError);
   if (!Number.isInteger(maxSteps) || maxSteps < 0 || maxSteps > MAX_STEPS) return rejected('invalid total match turn budget');
   if (!Array.isArray(existing) || existing.length > SLOT_COUNT) return rejected('invalid base warrior registry');
+  if (!Array.isArray(studies) || studies.length > 6) return rejected('invalid teaching registry');
+  const references = [...existing, ...studies];
   try {
     const { program } = parseWarriorData(text, { expectedId });
     const key = programKey(program);
-    const copy = existing.find((entry) => entry.key === key);
-    if (copy) return rejected(`same assembled program as warriors/${copy.name}; write a different warrior`);
+    const copy = references.find((entry) => entry.key === key);
+    if (copy) {
+      const source = copy.path ?? `warriors/${copy.name}`;
+      return rejected(`same assembled program as ${source}; write a different warrior`);
+    }
     if (benchmarkKeys.has(key)) return rejected(`same assembled program as base benchmark ${benchmarkKeys.get(key)}; write a different warrior`);
     // Only a literal canonical prefix can be a padded copy. The longest
     // matching prefix suffices: every shorter one has the same extra tail.
@@ -160,7 +180,7 @@ export function checkWarrior(text, { expectedId, spec, existing = [], maxSteps =
     let original;
     for (let end = program.length - 1; end > 0; end--) {
       const prefix = programKey(program.slice(0, end));
-      original = benchmarkKeys.get(prefix) ?? existing.find(entry => entry.key === prefix)?.name;
+      original = benchmarkKeys.get(prefix) ?? references.find(entry => entry.key === prefix)?.name;
       if (original) {
         suffixStart = end;
         break;
@@ -175,6 +195,19 @@ export function checkWarrior(text, { expectedId, spec, existing = [], maxSteps =
       const results = stats.benchmarks.map((score) => `${score.id} ${score.wins}/${score.matches}`).join(', ');
       return rejected(`won ${stats.wins} of ${stats.matches}; this bay requires at least ${spec.min_wins} win(s) (${results})`, stats);
     }
+    if (!archived) {
+      const units = {sites:'working source cells', ops:'working opcodes', reach:'external write addresses'};
+      for (const [metric, unit] of Object.entries(units)) {
+        const actual = stats.quality[metric], minimum = spec.quality[metric];
+        if (actual < minimum) return rejected(`${actual} ${unit}; this bay needs at least ${minimum} (add ${minimum - actual})`, stats);
+      }
+      for (const peer of references) {
+        const distance = patternDistance(program, JSON.parse(peer.key));
+        if (distance < spec.quality.distance) {
+          return rejected(`pattern distance ${distance} from ${peer.name}; this bay needs at least ${spec.quality.distance} edits (add ${spec.quality.distance - distance})`, stats);
+        }
+      }
+    }
     return { ok: true, errors: [], stats };
   } catch (error) {
     return rejected(safeText(error.message));
@@ -185,12 +218,29 @@ export function statsSummary(id, stats) {
   return stats ? `${id} (${stats.wins}/${stats.matches} wins, ${stats.draws} draws, ${stats.losses} losses, ${stats.instructions} instructions)` : id;
 }
 
-export function warriorVerdict({ text, itemId, specsDir, existingDir, skipName }) {
+function referencePrograms(folder, ids) {
+  return ids.map(id => {
+    const path = `docs/${folder}/${id}.json`;
+    const text = readLimitedText(join(ROOT, path));
+    const { program } = parseWarriorData(text, { expectedId: id });
+    return { name: folder === 'seeds' ? 'study-' + id : path, path, key: programKey(program), text };
+  });
+}
+
+export function teachingPrograms() {
+  return referencePrograms('seeds', ['w001', 'w002', 'w003']);
+}
+
+export function workedReferences() {
+  return [...teachingPrograms(), ...referencePrograms('studies', ['w004', 'w014', 'w024'])];
+}
+
+export function warriorVerdict({ text, itemId, specsDir, existingDir, skipName, archived = false }) {
   const base = { stage: 'warrior', item_id: itemId };
   try {
     const spec = loadSpec(specsDir, itemId);
     const existing = loadExistingKeys(existingDir, { skipName });
-    const { ok, errors, stats } = checkWarrior(text, { expectedId: itemId, spec, existing });
+    const { ok, errors, stats } = checkWarrior(text, { expectedId: itemId, spec, existing, archived, studies: archived ? [] : workedReferences() });
     return { ...base, accepted: ok, reason: errors[0], summary: statsSummary(itemId, stats), stats };
   } catch (error) {
     return { ...base, accepted: false, reason: safeText(error.message) };

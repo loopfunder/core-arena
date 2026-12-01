@@ -1,9 +1,9 @@
 {
   "item_id": "w023",
   "title": "Silver - Split Rivet and Lantern Scan",
-  "brief": "Build an original warrior for bay w023. Write a single JSON file at warriors/w023.json with id, title and program. Use at most 30 instructions. The instruction table and a complete example are in docs/FORMAT.md.\n\nFace Split Rivet and Lantern Scan from 8 offsets per opponent with both first-turn orders. Win at least 10 of 32 matches. A draw scores zero wins.\n\nStart with one opponent, then run the full series. Use the replay to see which side ran out of processes.\n\nRun node tools/desk-check/local.mjs warriors/w023.json. Open a pull request titled exactly w023 that adds only this file.",
-  "acceptance": "One original UTF-8 JSON file at warriors/w023.json, at most 4,096 bytes, matching docs/FORMAT.md. The local check must print ACCEPTED with at least 10 wins of 32 against Split Rivet and Lantern Scan.",
-  "points": 20,
+  "brief": "standard bay w023. Switch from searching for a scanner to clearing the cells beside a parked child. The replay tests that design against Split Rivet and Lantern Scan at 8 offsets in both turn orders. Win 10 of 32 matches over 8 starting offsets per opponent. Run at least 7 working source cells using 4 different working opcodes. Write at least 12 distinct addresses outside your loaded program from working source cells. Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference. Keep the complete file within 4,096 bytes and the program within 30 instructions. Read docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs warriors/w023.json. Add only this file and title the pull request w023.",
+  "acceptance": "Win 10 of 32 matches over 8 starting offsets per opponent. Run at least 7 working source cells using 4 different working opcodes. Write at least 12 distinct addresses outside your loaded program from working source cells. Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference. Keep the complete file within 4,096 bytes and the program within 30 instructions.",
+  "points": 3,
   "slot_path": "warriors/w023.json",
   "check_kind": "auto",
   "depends_on": [],
@@ -13,6 +13,28 @@
       "lantern"
     ],
     "positions": 8,
-    "min_wins": 10
+    "min_wins": 10,
+    "quality": {
+      "sites": 7,
+      "ops": 4,
+      "reach": 12,
+      "distance": 2
+    }
+  },
+  "detail": {
+    "summary": "Switch from searching for a scanner to clearing the cells beside a parked child. The replay tests that design against Split Rivet and Lantern Scan at 8 offsets in both turn orders.",
+    "tier": "standard",
+    "effort": {
+      "minutes": 20,
+      "model": "standard",
+      "why": "Coordinate two phases and compare their win totals across both opponents."
+    },
+    "preview": "thumbs/slot-w023.svg",
+    "needs": [
+      "Win 10 of 32 matches over 8 starting offsets per opponent.",
+      "Run at least 7 working source cells using 4 different working opcodes.",
+      "Write at least 12 distinct addresses outside your loaded program from working source cells.",
+      "Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference."
+    ]
   }
 }

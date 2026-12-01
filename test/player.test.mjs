@@ -25,16 +25,20 @@ test('the arena has a relative entry point and native accessible controls', () =
   assert.match(read('src/style.css'), /prefers-reduced-motion/);
 });
 
-async function openPlayer(t, { observeResize = true, hash = '', files = ['w001.json', 'w002.json'] } = {}) {
+async function openPlayer(t, { observeResize = true, hash = '', files = ['w001.json', 'w002.json'], slots, studies = [] } = {}) {
   const { buildWarriorsIndex } = await import('../tools/registry/build-warriors-index.mjs');
-  const { index } = buildWarriorsIndex(files.map((file) => ({ file, text: read('warriors/' + file) })));
+  const { index, skipped } = buildWarriorsIndex(files.map((file) => ({ file, text: read('warriors/' + file), email: 'roster-fixture@users.noreply.github.com' })));
+  assert.deepEqual(skipped, []);
+  if (slots) index.openSlots = slots;
+  index.studies = studies;
   const url = new URL('https://example.test/projects/core-arena/' + hash);
   class Element extends EventTarget {
     value = '';
     setAttribute() {}
     removeAttribute() {}
-    replaceChildren() {}
-    append() {}
+    children = [];
+    replaceChildren(...nodes) { this.children = nodes; }
+    append(...nodes) { this.children.push(...nodes); }
     getContext() { return null; }
   }
   const elements = new Map();
@@ -61,9 +65,9 @@ async function openPlayer(t, { observeResize = true, hash = '', files = ['w001.j
     requests.push(new URL(relative, url).pathname);
     return { ok: true, json: async () => index };
   });
-  await import('../src/main.js?' + new URLSearchParams({ observeResize, hash, files }));
+  await import('../src/main.js?' + new URLSearchParams({ observeResize, hash, files, studies: studies.map(study => study.id), slots: slots?.map(slot => slot.item_id) }));
   await new Promise(setImmediate);
-  return { get, requests, navigate(fragment) {
+  return { get, index, requests, navigate(fragment) {
     url.hash = fragment;
     window.dispatchEvent(new Event('hashchange'));
   } };
@@ -114,4 +118,85 @@ test('an empty catalogue invites the first program instead of reporting a load e
   const page = await openPlayer(t, { files: [] });
   assert.match(page.get('load-status').textContent, /waiting for the first program/i);
   assert.equal(page.get('instrument').hidden, true);
+});
+
+
+test('a linked replay displays its opening and every roster card carries its plate', async t => {
+  const page = await openPlayer(t, { hash: '#w002' });
+  assert.match(page.get('opening-note').textContent, /Crossrail.*Copper Needle.*cell/i);
+  for (const [position, item] of page.get('roster-list').children.entries()) {
+    assert.equal(item.children[0].children[0].src, `thumbs/w00${position + 1}.svg`);
+  }
+  page.navigate('#w001');
+  assert.match(page.get('opening-note').textContent, /First Strike.*Five-Step Stride.*cell/i);
+});
+
+test('an open bay keeps its illustration, needs and effort together with the contribution link', async t => {
+  const detail = { tier: 'showcase', summary: 'Split the two firing lanes. Cover four start radii.', effort: { minutes: 30, model: 'heavy', why: 'Tune the two lanes.' }, preview: 'thumbs/slot-w024.svg', needs: ['Cover four radii.'] };
+  const page = await openPlayer(t, { files: [], slots: [{ item_id: 'w024', title: 'Two lanes', detail }] });
+  const card = page.get('slot-list').children[0];
+  const nodes = [];
+  function visit(node) { nodes.push(node); node.children.forEach(visit); }
+  visit(card);
+  assert.ok(nodes.some(node => node.src === detail.preview));
+  for (const copy of [detail.summary, detail.effort.why, ...detail.needs, 'showcase', '30 min', 'heavy']) {
+    assert.ok(nodes.some(node => node.textContent?.includes(copy)), copy);
+  }
+  assert.ok(nodes.some(node => node.href === 'https://loopfunder.com/help-build/core-arena' && node.textContent === 'Add this piece with your own agent'));
+});
+
+
+test('catalogue navigation and tier selection track the generated index', async t => {
+  const files = ['w001.json', 'w002.json', 'w003.json'];
+  const { get, navigate, index } = await openPlayer(t, { files });
+  for (const warrior of index.warriors) {
+    navigate('#' + warrior.id);
+    assert.equal(get('warrior-name').textContent, warrior.title);
+    assert.equal(get('source').textContent, warrior.program);
+    assert.ok(get('opening-note').textContent.includes(warrior.title));
+    assert.ok(get('qualification').textContent.includes(`${warrior.stats.wins} wins in ${warrior.stats.matches} matches`));
+    assert.equal(get('scorecard').children.length, warrior.stats.benchmarks.length);
+    assert.equal(get('byline').textContent, warrior.author === 'unknown' ? 'Author unavailable' : 'By ' + warrior.author);
+  }
+  const control = get('slot-tier');
+  for (const tier of ['', 'starter', 'standard', 'showcase']) {
+    control.value = tier;
+    control.dispatchEvent(new Event('change'));
+    const expected = index.openSlots.filter(item => !tier || item.detail.tier === tier);
+    const shown = get('slot-list').children;
+    assert.equal(shown.length, expected.length);
+    assert.equal(get('no-slots').hidden, expected.length > 0);
+    for (const [position, card] of shown.entries()) {
+      const { detail } = expected[position];
+      assert.equal(card.children[0].src, detail.preview);
+      assert.ok(card.children[1].children.some(child => child.textContent === detail.summary));
+    }
+  }
+});
+
+
+test('teaching editions open with the showcase and stay outside the credited roster', async t => {
+  const source = JSON.parse(read('warriors/w001.json'));
+  const studies = ['starter', 'standard', 'showcase'].map((tier, i) => ({
+    ...source, id: `study-w00${i + 1}`, title: `Teaching edition ${i + 1}`, tier,
+    sourceBay: `w00${i + 1}`, min_wins: 1, author: 'Core Arena',
+    stats: { wins: 3, matches: 8, benchmarks: [{ id: 'stride', wins: 3, draws: 2, losses: 3 }] },
+  }));
+  const page = await openPlayer(t, { studies });
+  assert.equal(page.get('warrior-name').textContent, 'Teaching edition 3');
+  assert.equal(page.get('roster-count').textContent, '2 warriors');
+  assert.equal(page.get('study-list').children.length, studies.length);
+  for (const study of studies) {
+    page.navigate('#' + study.id);
+    assert.equal(page.get('warrior-name').textContent, study.title);
+    assert.match(page.get('byline').textContent, /Core Arena.*teaching edition/i);
+    assert.equal(page.get('opponent').value, 'stride');
+    assert.equal(page.get('source').textContent, source.program);
+    page.get('step').dispatchEvent(new Event('click'));
+    assert.equal(page.get('turn').textContent, '0001');
+  }
+  page.navigate('#w001');
+  assert.equal(page.get('warrior-name').textContent, 'First Strike');
+  page.navigate('');
+  assert.equal(page.get('warrior-name').textContent, 'Teaching edition 3');
 });

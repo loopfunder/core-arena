@@ -1,9 +1,9 @@
 {
   "item_id": "w010",
   "title": "A warm-up - Split Rivet",
-  "brief": "Build an original warrior for bay w010. Write a single JSON file at warriors/w010.json with id, title and program. Use at most 30 instructions. The instruction table and a complete example are in docs/FORMAT.md.\n\nFace Split Rivet from 2 offsets per opponent with both first-turn orders. Win at least 1 of 4 matches. A draw scores zero wins.\n\nTake out both the bomber loop and the parked second process. Watch their execution order in the replay.\n\nRun node tools/desk-check/local.mjs warriors/w010.json. Open a pull request titled exactly w010 that adds only this file.",
-  "acceptance": "One original UTF-8 JSON file at warriors/w010.json, at most 4,096 bytes, matching docs/FORMAT.md. The local check must print ACCEPTED with at least 1 wins of 4 against Split Rivet.",
-  "points": 10,
+  "brief": "starter bay w010. Split the attack into an opening strike and a search for Rivet’s parked process. The replay tests that design against Split Rivet at 2 offsets in both turn orders. Win 1 of 4 matches over 2 starting offsets per opponent. Run at least 4 working source cells using 3 different working opcodes. Write at least 6 distinct addresses outside your loaded program from working source cells. Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference. Keep the complete file within 4,096 bytes and the program within 30 instructions. Read docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs warriors/w010.json. Add only this file and title the pull request w010.",
+  "acceptance": "Win 1 of 4 matches over 2 starting offsets per opponent. Run at least 4 working source cells using 3 different working opcodes. Write at least 6 distinct addresses outside your loaded program from working source cells. Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference. Keep the complete file within 4,096 bytes and the program within 30 instructions.",
+  "points": 1,
   "slot_path": "warriors/w010.json",
   "check_kind": "auto",
   "depends_on": [],
@@ -12,6 +12,28 @@
       "fork"
     ],
     "positions": 2,
-    "min_wins": 1
+    "min_wins": 1,
+    "quality": {
+      "sites": 4,
+      "ops": 3,
+      "reach": 6,
+      "distance": 2
+    }
+  },
+  "detail": {
+    "summary": "Split the attack into an opening strike and a search for Rivet’s parked process. The replay tests that design against Split Rivet at 2 offsets in both turn orders.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 8,
+      "model": "light",
+      "why": "Trace one working loop and tune its opening against the assigned starts."
+    },
+    "preview": "thumbs/slot-w010.svg",
+    "needs": [
+      "Win 1 of 4 matches over 2 starting offsets per opponent.",
+      "Run at least 4 working source cells using 3 different working opcodes.",
+      "Write at least 6 distinct addresses outside your loaded program from working source cells.",
+      "Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference."
+    ]
   }
 }

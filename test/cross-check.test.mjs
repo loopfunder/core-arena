@@ -30,7 +30,8 @@ test('the final scheduled turn can win, and a living loop only draws', () => {
 });
 
 const textFor = (program, fields = {}) => JSON.stringify({ id: 'w004', title: 'Test entry', program, ...fields });
-const spec = { benchmarks: ['stride'], positions: 2, min_wins: 1 };
+const quality = { sites: 4, ops: 3, reach: 6, distance: 2 };
+const spec = { quality, benchmarks: ['stride'], positions: 2, min_wins: 1 };
 const check = (program, opts = {}) => checker.checkWarrior(textFor(program), { expectedId: 'w004', spec, ...opts });
 
 test('a passive warrior cannot claim qualification, and zero budget cannot pass', () => {
@@ -123,7 +124,7 @@ test('rejects copies of merged warriors even when labels and numeric aliases cha
 
 test('all benchmarks survive when a passive warrior neither writes nor moves', async () => {
   const { BENCHMARKS } = await import('../src/benchmarks.js');
-  const result = check('JMP 0', { spec: { benchmarks: Object.keys(BENCHMARKS), positions: 16, min_wins: 1 } });
+  const result = check('JMP 0', { spec: { quality, benchmarks: Object.keys(BENCHMARKS), positions: 16, min_wins: 1 } });
   assert.equal(result.ok, false);
   assert.equal(result.stats.wins, 0, JSON.stringify(result.stats.benchmarks));
   assert.equal(result.stats.matches, 160);
@@ -297,9 +298,10 @@ test('384 generated pairs agree on every small-match step and every qualificatio
       scorecards.push(card);
     }
     const minimum = 1 + pick(expected.matches);
-    const result = check(asSource(candidate), { spec: { benchmarks, positions: offsets.length, min_wins: minimum } });
+    const result = check(asSource(candidate), { archived: true, spec: { quality, benchmarks, positions: offsets.length, min_wins: minimum } });
     decisions.add(result.ok);
-    assert.deepEqual(result.stats, { instructions: candidate.length, ...expected, benchmarks: scorecards }, `case ${i}`);
+    const { quality: observedQuality, ...matchStats } = result.stats;
+    assert.deepEqual(matchStats, { instructions: candidate.length, ...expected, benchmarks: scorecards }, `case ${i}`);
     assert.equal(result.ok, expected.wins >= minimum, `case ${i}`);
   }
   assert.deepEqual(decisions, new Set([true, false]));

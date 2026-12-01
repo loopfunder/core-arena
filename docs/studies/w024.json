@@ -1,0 +1,5 @@
+{
+  "id": "w024",
+  "title": "Tidal Loom",
+  "program": "SPL shuttle\nMOV stop,64\nweave: MOV stop,@warp\nADD #16,warp\nDJN weave,count\nMOV #4,count\nADD #1,warp\nJMP weave\nshuttle: MOV stop,@weft\nSUB #16,weft\nJMZ shuttle,@weft\nMOV stop,@weft\nSUB #1,weft\nJMP shuttle\ncount: DAT #0,#4\nwarp: DAT #0,#46\nweft: DAT #0,#-78\nstop: DAT"
+}

@@ -32,13 +32,13 @@ const BASE_WARRIOR = {
 const GOOD_WARRIOR = {
   id: 'w002',
   title: 'Test warrior',
-  program: 'MOV bomb,64\nMOV bomb,64\nJMP 0\nbomb: DAT',
+  program: JSON.parse(readFileSync(new URL('../../../test/fixtures/founding-programs.json', import.meta.url))).find(w => w.id === 'w003').program,
 };
 
 const W002_ITEM = {
   item_id: 'w002',
   slot_path: 'warriors/w002.json',
-  spec: { benchmarks: ['stride'], positions: 2, min_wins: 1 },
+  spec: { benchmarks: ['stride'], positions: 2, min_wins: 1, quality: { sites: 4, ops: 3, reach: 6, distance: 2 } },
 };
 
 function makeRepo(prChange, proj = project) {
@@ -283,7 +283,7 @@ test('real git: an ordinary added warrior passes end to end (gate, warrior check
       assert.equal(JSON.parse(readFileSync(join(ctx.scratch, 'gate.json'), 'utf8')).kind, 'add');
       const rest = runRest(ctx, r.status);
       assert.equal(rest.warrior.status, 0, rest.warrior.stdout + rest.warrior.stderr);
-      assert.match(rest.warrior.stdout, /^ACCEPTED: w002 \(2\/4 wins, 1 draws, 1 losses, 4 instructions\)$/m);
+      assert.match(rest.warrior.stdout, /^ACCEPTED: w002 \(2\/4 wins, 1 draws, 1 losses, 7 instructions\)$/m);
       assert.equal(rest.final.status, 0, rest.final.stdout + rest.final.stderr);
       assert.match(rest.final.stdout, /^ACCEPTED: w002$/m);
       // and the title rule still applies
@@ -305,7 +305,7 @@ test('real git: a relabelled copy of a merged warrior passes the gate but fails 
   const copy = {
     id: 'w002',
     title: 'My totally new warrior',
-    program: GOOD_WARRIOR.program.toLowerCase().replaceAll('bomb', 'shot') + '\nDAT',
+    program: GOOD_WARRIOR.program.toLowerCase().replaceAll('gate', 'shot') + '\nDAT',
   };
   const ctx = makeRepo((repo) => writeFileSync(join(repo, 'warriors', 'w002.json'), JSON.stringify(copy)));
   try {

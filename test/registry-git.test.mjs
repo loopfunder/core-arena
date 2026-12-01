@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { createHash } from 'node:crypto';
+import { isArchivedWarrior, runTemplateCheck } from '../tools/desk-check/template-check.mjs';
 import { join } from 'node:path';
 import { addedBy, authorFrom, buildWarriorsIndex, parseLog } from '../tools/registry/build-warriors-index.mjs';
 
@@ -28,9 +30,10 @@ const BOB = '22+bob@users.noreply.github.com';
 const DESK = '363262555+loopfunder-desk[bot]@users.noreply.github.com';
 
 test('the generated registry has source, attribution and verified scores for every seed', () => {
+  const founding = JSON.parse(readFileSync(new URL('fixtures/founding-programs.json', import.meta.url)));
   const entries = ['w003', 'w001', 'w002'].map((id) => ({
     file: `${id}.json`,
-    text: readFileSync(new URL(`../warriors/${id}.json`, import.meta.url), 'utf8'),
+    text: JSON.stringify(founding.find(warrior => warrior.id === id), null, 2) + '\n',
     email: id === 'w001' ? ALICE : BOB,
   }));
   const { index, skipped } = buildWarriorsIndex(entries);
@@ -39,6 +42,10 @@ test('the generated registry has source, attribution and verified scores for eve
   assert.deepEqual(index.warriors.map(({ id, title, author }) => [id, title, author]), [
     ['w001', 'First Strike', 'alice'], ['w002', 'Crossrail', 'bob'], ['w003', 'Second Watch', 'bob'],
   ]);
+  assert.ok(index.openSlots.every(item => !['w001', 'w002', 'w003'].includes(item.item_id)));
+  assert.equal(index.openSlots.length, 30);
+  assert.deepEqual(index.openSlots[0], JSON.parse(readFileSync(new URL('../desk/items/w004.json', import.meta.url))));
+  assert.equal(index.warriors[0].preview, 'thumbs/w001.svg');
   const [first, second, third] = index.warriors;
   assert.match(first.program, /MOV bomb/);
   assert.deepEqual([first.stats.wins, second.stats.wins, third.stats.wins], [3, 21, 88]);
@@ -54,6 +61,43 @@ test('the registry reports malformed and unqualified base entries to the caller'
   assert.deepEqual(index.warriors, []);
   assert.match(skipped[0].reason, /invalid JSON/);
   assert.match(skipped[1].reason, /requires at least/);
+});
+
+test('archived eligibility binds the catalogue ID and exact bytes to the base record', t => {
+  const root = mkdtempSync(join(tmpdir(), 'warrior-archive-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const original = '{"id":"w005"}\n';
+  const digest = createHash('sha256').update(original).digest('hex');
+  const specs = join(root, 'items');
+  mkdirSync(specs);
+  writeFileSync(join(root, 'legacy.json'), JSON.stringify({ w005: digest }));
+  assert.equal(isArchivedWarrior(specs, 'w005', original), true);
+  assert.equal(isArchivedWarrior(specs, 'w005', original.trim()), false);
+  assert.equal(isArchivedWarrior(specs, 'w006', original), false);
+});
+
+test('registry readback is the only path that admits a historical low-craft qualifier', async t => {
+  const root = mkdtempSync(join(tmpdir(), 'warrior-readback-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const specs = join(root, 'desk/items');
+  mkdirSync(specs, { recursive: true });
+  mkdirSync(join(root, 'warriors'));
+  writeFileSync(join(specs, 'w004.json'), readFileSync(new URL('../desk/items/w004.json', import.meta.url)));
+  const warrior = { id: 'w004', title: 'Archive Test', program: 'MOV bomb,65\nMOV bomb,67\nMOV bomb,62\nJMP 0\nbomb: DAT' };
+  const text = JSON.stringify(warrior);
+  const base = { root, itemId: warrior.id, path: 'warriors/w004.json', text };
+  const record = source => writeFileSync(join(root, 'desk/legacy.json'), JSON.stringify({
+    w004: createHash('sha256').update(source).digest('hex'),
+  }));
+  record(text);
+  assert.equal((await runTemplateCheck({ ...base, published: true })).accepted, true);
+  assert.equal((await runTemplateCheck(base)).accepted, false);
+  assert.equal((await runTemplateCheck({ ...base, published: true, text: text + '\n' })).accepted, false);
+  const parked = JSON.stringify({ ...warrior, program: 'JMP 0' });
+  record(parked);
+  const loss = await runTemplateCheck({ ...base, text: parked, published: true });
+  assert.equal(loss.accepted, false);
+  assert.match(loss.reason, /requires at least/);
 });
 
 test('newest addition metadata round-trips without history access', () => {

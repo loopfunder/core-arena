@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BENCHMARKS } from '../src/benchmarks.js';
-import { chmodSync, cpSync, mkdtempSync, readFileSync, rmSync, truncateSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, truncateSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { evaluateGate } from '../tools/desk-check/gate.mjs';
 import { loadProject } from '../tools/desk-check/lib/common.mjs';
-import { checkWarrior, loadExistingKeys, loadSpec, parseWarriorData, validateSpec } from '../tools/desk-check/warrior.mjs';
+import { checkWarrior, loadSpec, parseWarriorData, validateSpec } from '../tools/desk-check/warrior.mjs';
 import { parseStrictJson } from '../tools/desk-check/lib/strict-json.mjs';
-import { assemble, createMatch } from '../src/vm.js';
+import { assemble, createMatch, programKey } from '../src/vm.js';
 
 // Reference interpreter for well-formed sources. Model memory as a sparse map
 // of immutable records and scheduling as two ordinary FIFO arrays.
@@ -146,11 +146,12 @@ test('600 independent qualification series agree on every result, turn total and
   let failures = 0;
   for (const [i, program] of generatedPrograms(600).entries()) {
     const benchmarks = i % 19 ? [ids[i % 5]] : [ids[i % 5], ids[(i + 1) % 5]];
-    const spec = { benchmarks, positions: 2 * (1 + i % 8), min_wins: 1 };
+    const spec = { quality: options.spec.quality, benchmarks, positions: 2 * (1 + i % 8), min_wins: 1 };
     const expected = series(program, spec);
     spec.min_wins = Math.max(1, Math.min(expected.matches, expected.wins + i % 2));
-    const actual = checkWarrior(JSON.stringify({ id: 'w004', title: 'Test', program }), { expectedId: 'w004', spec });
-    assert.deepEqual(actual.stats, expected, 'series ' + i);
+    const actual = checkWarrior(JSON.stringify({ id: 'w004', title: 'Test', program }), { expectedId: 'w004', spec, archived: true });
+    const { quality, ...matchStats } = actual.stats;
+    assert.deepEqual(matchStats, expected, 'series ' + i);
     assert.equal(actual.ok, expected.wins >= spec.min_wins, 'threshold ' + i);
     matches += expected.matches;
     if (actual.ok) passes++;
@@ -164,9 +165,10 @@ test('600 independent qualification series agree on every result, turn total and
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const project = loadProject(join(root, 'desk/project.json'));
-const roster = loadExistingKeys(join(root, 'warriors'));
+const founding = JSON.parse(readFileSync(join(root, 'test/fixtures/founding-programs.json')));
+const roster = founding.map(warrior => ({ name: warrior.id + '.json', key: programKey(assemble(warrior.program)) }));
 const options = { spec: loadSpec(join(root, 'desk/items'), 'w004'), expectedId: 'w004', existing: roster };
-const shot = 'MOV bomb,65\nMOV bomb,67\nMOV bomb,62\nJMP 0\nbomb: DAT';
+const shot = JSON.parse(readFileSync(join(root, 'docs/studies/w004.json'))).program;
 const data = (program = shot, fields = {}) => JSON.stringify({ id: 'w004', title: 'Entry', program, ...fields });
 const read = (file) => readFileSync(join(root, file), 'utf8');
 const run = (file, args, env = {}) => spawnSync(process.execPath, [file, ...args], {
@@ -178,7 +180,7 @@ function folder(t) {
   return dir;
 }
 function copyChecker(dir) {
-  for (const path of ['tools/desk-check', 'src']) {
+  for (const path of ['tools/desk-check', 'src', 'docs/seeds']) {
     cpSync(join(root, path), join(dir, path), { recursive: true, filter: source => !source.endsWith('/test') });
   }
 }
@@ -219,9 +221,8 @@ test('gate rejects a change manifest beyond its bounded read before inspecting r
 test('local and direct checks both reject an executable candidate at its assigned path', t => {
   const dir = folder(t);
   copyChecker(dir);
-  for (const subdir of ['desk', 'warriors']) {
-    cpSync(join(root, subdir), join(dir, subdir), { recursive: true });
-  }
+  cpSync(join(root, 'desk'), join(dir, 'desk'), { recursive: true });
+  mkdirSync(join(dir, 'warriors'));
   const candidate = join(dir, 'warriors/w004.json');
   writeFileSync(candidate, data(), { mode: 0o755 });
   chmodSync(candidate, 0o755);
@@ -236,7 +237,7 @@ test('gate handoff validates both the size and digest of the extracted candidate
   const dir = folder(t);
   const text = data();
   const path = join(dir, 'gate.json');
-  const args = ['--gate', path, '--existing', join(root, 'warriors'), '--specs', join(root, 'desk/items'), '--out', dir];
+  const args = ['--gate', path, '--existing', dir, '--specs', join(root, 'desk/items'), '--out', dir];
   const good = {
     kind: 'add', item_id: 'w004', path: 'warriors/w004.json', file: 'submission.json',
     bytes: Buffer.byteLength(text), sha256: createHash('sha256').update(text).digest('hex'),
@@ -291,7 +292,7 @@ test('honest qualifiers survive simultaneous byte, text, label, line and instruc
   const label = 'A12345678901234Z';
   for (const ending of ['\n', '\r\n']) {
     for (const delta of [0, 1]) {
-      const lines = shot.replaceAll('bomb', label).split('\n');
+      const lines = shot.replaceAll('gate', label).split('\n');
       lines[0] = lines[0].padEnd(96 - delta, '\t');
       while (lines.length < 30 - delta) lines.push('DAT #-799,#+799');
       while (lines.length < 60 - delta) lines.push(' ');
@@ -329,8 +330,10 @@ test('honest qualifiers survive simultaneous byte, text, label, line and instruc
 test('size, depth, UTF-8 and strict JSON stop at their specified boundaries', t => {
   const dir = folder(t);
   const file = join(dir, 'w004.json');
+  const existing = join(dir, 'warriors');
+  mkdirSync(existing);
   const cliRejects = reason => {
-    const result = run(cli, [file]);
+    const result = run(cli, [file, '--existing', existing]);
     assert.ifError(result.error);
     assert.equal(result.status, 1);
     assert.match(result.stdout, reason);
@@ -372,7 +375,7 @@ test('every spec boundary, final-turn elimination, draw and full-work budget', (
     const matches = positions * 2 * benchmarks.length;
     for (const min_wins of [0, 1, matches, matches + 1]) {
       const valid = positions >= 2 && positions <= 16 && positions % 2 === 0 && min_wins > 0 && min_wins <= matches;
-      assert.equal(validateSpec({ positions, benchmarks, min_wins }) === null, valid);
+      assert.equal(validateSpec({ quality: options.spec.quality, positions, benchmarks, min_wins }) === null, valid);
     }
   }
   for (const changed of [{ benchmarks: [] }, { benchmarks: ['needle', 'needle'] }, { benchmarks: ['other'] }, { positions: 2.5 }, { min_wins: 1.5 }, { extra: 1 }]) {
@@ -392,9 +395,10 @@ test('every spec boundary, final-turn elimination, draw and full-work budget', (
   assert.equal(duel.turns, 1600);
   assert.deepEqual(duel.processCounts(), [32, 32]);
 
-  const spec = { benchmarks, positions: 16, min_wins: 1 };
+  const spec = { quality: options.spec.quality, benchmarks, positions: 16, min_wins: 1 };
   const expected = series(splitter, spec);
-  assert.deepEqual(checkWarrior(data(splitter), { ...options, spec, maxSteps: expected.turns }).stats, expected);
+  const { quality, ...matchStats } = checkWarrior(data(splitter), { ...options, spec, maxSteps: expected.turns }).stats;
+  assert.deepEqual(matchStats, expected);
   for (const maxSteps of [0, expected.turns - 1]) {
     const result = checkWarrior(data(splitter), { ...options, spec, maxSteps });
     assert.equal(result.ok, false);
@@ -405,7 +409,7 @@ test('every spec boundary, final-turn elimination, draw and full-work budget', (
 });
 
 test('canonical rewrites of all actual seeds and benchmarks are rejected', () => {
-  const entries = [...Object.values(BENCHMARKS), ...roster.map(({ name }) => JSON.parse(read('warriors/' + name)))];
+  const entries = [...Object.values(BENCHMARKS), ...founding];
   for (const { program } of entries) {
     const disguised = decode(program).map(({ op, a, b }) => {
       const field = ({ mode, value }) => mode + (value ? String(value - 800) : '+000');
@@ -418,7 +422,7 @@ test('canonical rewrites of all actual seeds and benchmarks are rejected', () =>
     assert.equal(result.stats, null);
   }
   for (const trivial of ['DAT', 'NOP', 'JMP 0', 'SPL 0\nJMP -1']) {
-    const spec = { benchmarks: Object.keys(opponents), positions: 16, min_wins: 1 };
+    const spec = { quality: options.spec.quality, benchmarks: Object.keys(opponents), positions: 16, min_wins: 1 };
     const result = checkWarrior(data(trivial), { ...options, spec });
     assert.equal(result.stats.matches, 160);
     assert.equal(result.stats.wins, 0);
@@ -427,8 +431,7 @@ test('canonical rewrites of all actual seeds and benchmarks are rejected', () =>
 });
 
 test('DAT A is unreadable even after whole-cell copies or B writes; DAT B remains significant', () => {
-  for (const { name } of roster) {
-    const warrior = JSON.parse(read('warriors/' + name));
+  for (const warrior of founding) {
     const program = warrior.program.replace(/\bDAT\b(?:\s+#0,\s*(#[+-]?\d+))?/g,
       (_, b) => 'DAT #47,' + (b ?? '#0')) + '\nDAT #-799,#0';
     const spec = loadSpec(join(root, 'desk/items'), warrior.id);
@@ -437,17 +440,16 @@ test('DAT A is unreadable even after whole-cell copies or B writes; DAT B remain
     assert.deepEqual({ ...rewritten, instructions: original.instructions }, original);
     assert.match(checkWarrior(data(program), { ...options, spec }).errors[0] ?? '', /same assembled program/);
   }
-  const { program } = JSON.parse(read('warriors/w001.json'));
+  const { program } = founding[0];
   const distinct = program.replace('#56', '#57');
   assert.ok(checkWarrior(data(distinct), options).stats, 'a different B value still distinguishes the program');
 });
 
 test('padding a merged warrior or benchmark requires a live use of the extra memory in the issued series', () => {
-  for (const { name } of roster) {
-    const seed = JSON.parse(read('warriors/' + name));
+  for (const seed of founding) {
     const padded = seed.program + '\nDAT #0,#47';
     const result = checkWarrior(data(padded), options);
-    assert.equal(result.ok, false, name);
+    assert.equal(result.ok, false, seed.id);
     assert.match(result.errors[0], /padding/);
   }
   const paddedBenchmark = BENCHMARKS.needle.program + '\nDAT #0,#47';
@@ -455,10 +457,9 @@ test('padding a merged warrior or benchmark requires a live use of the extra mem
 });
 
 test('an extension a fighter actually reads can qualify even with a shared prefix', () => {
-  const base = 'MOV 4,64\nJMP 0';
-  const extended = base + '\nDAT\nDAT\nDAT #0,#47';
-  const baseKey = JSON.stringify(assemble(base));
-  const result = checkWarrior(data(extended), { ...options, existing: [{ key: baseKey, name: 'w001.json' }] });
+  const initial = assemble(shot).slice(0, 1);
+  const baseKey = programKey(initial);
+  const result = checkWarrior(data(shot), { ...options, existing: [{ key: baseKey, name: 'w001.json' }] });
   assert.ok(result.ok, result.errors[0]);
 });
 
@@ -483,7 +484,7 @@ test('a 160-match series completes at 256000 turns and rejects one turn short', 
   for (const id of Object.keys(opponents)) benches[id] = { program: 'JMP 0' };
   writeFileSync(join(dir, 'src/benchmarks.js'), 'export const BENCHMARKS = ' + JSON.stringify(benches));
   const { checkWarrior: check } = await import(pathToFileURL(join(dir, 'tools/desk-check/warrior.mjs')));
-  const spec = { benchmarks: Object.keys(benches), positions: 16, min_wins: 1 };
+  const spec = { quality: options.spec.quality, benchmarks: Object.keys(benches), positions: 16, min_wins: 1 };
   const candidate = data('SPL 0\nJMP -1');
   const full = check(candidate, { spec, maxSteps: 256000 });
   assert.equal(full.ok, false);

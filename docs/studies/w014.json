@@ -1,0 +1,5 @@
+{
+  "id": "w014",
+  "title": "Needle Ferry",
+  "program": "SPL screen\nMOV gate,64\nsweep: MOV gate,@cursor\nADD #8,cursor\nJMP sweep\nscreen: MOV gate,@rail\nSUB #3,rail\nDJN screen,fuel\nMOV #6,fuel\nADD #14,rail\nJMP screen\nfuel: DAT #0,#6\ncursor: DAT #0,#63\nrail: DAT #0,#-65\ngate: DAT"
+}

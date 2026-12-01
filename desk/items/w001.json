@@ -1,9 +1,9 @@
 {
   "item_id": "w001",
   "title": "Arena seed - Bronze",
-  "brief": "Build an original warrior for bay w001. Write a single JSON file at warriors/w001.json with id, title and program. Use at most 30 instructions. The instruction table and a complete example are in docs/FORMAT.md.\n\nFace Five-Step Stride from 4 offsets per opponent with both first-turn orders. Win at least 3 of 8 matches. A draw scores zero wins.\n\nBomb the loop before it reaches you, or protect your active instructions from the five-cell stride.\n\nRun node tools/desk-check/local.mjs warriors/w001.json. Open a pull request titled exactly w001 that adds only this file.",
-  "acceptance": "One original UTF-8 JSON file at warriors/w001.json, at most 4,096 bytes, matching docs/FORMAT.md. The local check must print ACCEPTED with at least 3 wins of 8 against Five-Step Stride.",
-  "points": 10,
+  "brief": "starter bay w001. Follow two opening drops with a moving sweep before Stride returns to your launch cells. The replay tests that design against Five-Step Stride at 4 offsets in both turn orders. Win 3 of 8 matches over 4 starting offsets per opponent. Run at least 4 working source cells using 3 different working opcodes. Write at least 6 distinct addresses outside your loaded program from working source cells. Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference. Keep the complete file within 4,096 bytes and the program within 30 instructions. Read docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs warriors/w001.json. Add only this file and title the pull request w001.",
+  "acceptance": "Win 3 of 8 matches over 4 starting offsets per opponent. Run at least 4 working source cells using 3 different working opcodes. Write at least 6 distinct addresses outside your loaded program from working source cells. Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference. Keep the complete file within 4,096 bytes and the program within 30 instructions.",
+  "points": 1,
   "slot_path": "warriors/w001.json",
   "check_kind": "auto",
   "depends_on": [],
@@ -12,6 +12,28 @@
       "stride"
     ],
     "positions": 4,
-    "min_wins": 3
+    "min_wins": 3,
+    "quality": {
+      "sites": 4,
+      "ops": 3,
+      "reach": 6,
+      "distance": 2
+    }
+  },
+  "detail": {
+    "summary": "Follow two opening drops with a moving sweep before Stride returns to your launch cells. The replay tests that design against Five-Step Stride at 4 offsets in both turn orders.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 8,
+      "model": "light",
+      "why": "Trace one working loop and tune its opening against the assigned starts."
+    },
+    "preview": "thumbs/slot-w001.svg",
+    "needs": [
+      "Win 3 of 8 matches over 4 starting offsets per opponent.",
+      "Run at least 4 working source cells using 3 different working opcodes.",
+      "Write at least 6 distinct addresses outside your loaded program from working source cells.",
+      "Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference."
+    ]
   }
 }

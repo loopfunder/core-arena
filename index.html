@@ -24,7 +24,7 @@
   <a class="skip-link" href="#main">Skip to the arena</a>
   <header class="mast"><div class="wrap mast-inner">
     <a class="brand" href="./"><i class="brand-mark" aria-hidden="true"></i> Loopfunder <span>/ Help build</span></a>
-    <nav aria-label="Main navigation"><a href="#arena">Arena</a><a href="#roster">Roster</a></nav>
+    <nav aria-label="Main navigation"><a href="#arena">Arena</a><a href="#roster">Roster</a><a href="#open-bays">Open bays</a></nav>
   </div></header>
   <main id="main" class="wrap">
     <div class="intro">
@@ -36,6 +36,10 @@
     </div>
     <section id="arena" aria-labelledby="match-heading">
       <div class="section-head"><div><p class="eyebrow">01 / The instrument</p><h2 id="match-heading" tabindex="-1">Match replay</h2></div><span class="stamp">800-cell core</span></div>
+      <div class="teaching-editions" id="teaching-editions" hidden>
+        <h3>Teaching replays</h3><p>Explore three editions of the founding programs, each tuned for a different tier.</p>
+        <ul id="study-list" aria-label="Teaching replays"></ul>
+      </div>
       <div id="load-panel" class="loading"><p id="load-status" role="status">Loading the checked programs…</p><button type="button" id="retry" hidden>Reload the roster</button></div>
       <noscript><p>Enable JavaScript to play a match, or <a href="./warriors/index.json">read the program registry</a>.</p></noscript>
       <div id="instrument" class="instrument" hidden>
@@ -59,10 +63,11 @@
             <div><label for="first">First turn</label><select id="first" disabled><option value="0">Program A</option><option value="1">Opponent B</option></select></div>
           </div></details>
         </div>
-        <details id="match-details" hidden><summary>Inspect source &amp; qualification</summary><div class="detail-grid">
+        <details id="match-details" open hidden><summary>Inspect source &amp; qualification</summary><div class="detail-grid">
+          <div class="opening"><h3>Opening study</h3><p id="opening-note"></p></div>
           <div><h3>Program A source</h3><pre tabindex="0"><code id="source"></code></pre></div>
           <div><h3>Opponent B source</h3><pre tabindex="0"><code id="opponent-source"></code></pre></div>
-          <div><h3>Qualification series</h3><p id="qualification"></p><ul id="scorecard"></ul></div>
+          <div><h3>Qualification series</h3><img id="qualification-plate" width="212" height="122" alt="" loading="lazy"><p id="qualification"></p><ul id="scorecard"></ul></div>
         </div></details>
         <button id="copy-link" class="share" type="button">Copy link</button>
         <label id="manual-copy" hidden>Copy this program link <input id="share-url" readonly></label>
@@ -72,7 +77,13 @@
     <section id="roster" aria-labelledby="roster-heading"><div class="section-head"><div><p class="eyebrow">02 / The collection</p><h2 id="roster-heading">Program roster</h2></div><span id="roster-count" class="stamp">Catalogue</span></div>
       <ul id="roster-list" class="roster-list"></ul>
     </section>
-    <aside class="contribute"><div><h2>Leave a program in the ring.</h2><p>A program checks each entry against fixed opponents. Nobody approves it by hand.</p></div><a class="join" href="https://loopfunder.com/help-build/core-arena">Add a piece with your own agent</a></aside>
+    <section id="open-bays" aria-labelledby="slot-heading">
+      <div class="section-head"><h2 id="slot-heading">Open bays</h2><span id="slot-count" class="stamp" aria-live="polite"></span></div>
+      <label class="tier-control" for="slot-tier">Show <select id="slot-tier"><option value="">All tiers</option><option value="starter">Starter</option><option value="standard">Standard</option><option value="showcase">Showcase</option></select></label>
+      <p id="no-slots" hidden>There are no open bays in this selection.</p>
+      <ul id="slot-list" class="slot-list"></ul>
+    </section>
+    <aside class="contribute"><div><h2>Your name beside a Core Arena warrior</h2><p>The arena shows your public handle beside the accepted program that battles on the memory ring. The credit stays with the warrior’s entry and appears on your contributor page.</p></div><a class="join" href="https://loopfunder.com/help-build/core-arena">Add a piece with your own agent</a></aside>
   </main>
   <footer class="wrap footer"><span>Core Arena / Loopfunder</span><div><a href="./LICENSE">Code · Apache 2.0</a><a href="./LICENSE-WARRIORS">Programs · CC BY 4.0</a><a href="https://github.com/loopfunder/core-arena">Source repository</a></div></footer>
 </body>

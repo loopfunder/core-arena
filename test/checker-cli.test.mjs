@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { evaluateGate } from '../tools/desk-check/gate.mjs';
@@ -12,8 +13,14 @@ import { checkWarrior, loadExistingKeys, loadSpec, MAX_BYTES } from '../tools/de
 const root = new URL('../', import.meta.url);
 const path = (name) => fileURLToPath(new URL(name, root));
 const specsDir = path('desk/items/');
-const existingDir = path('warriors/');
-const fixture = /\x60\x60\x60json\n([\s\S]*?)\n\x60\x60\x60/.exec(readFileSync(path('docs/FORMAT.md'), 'utf8'))[1];
+const existingDir = mkdtempSync(join(tmpdir(), 'core-arena-cli-'));
+test.after(() => rmSync(existingDir, { recursive: true, force: true }));
+const founders = JSON.parse(readFileSync(path('test/fixtures/founding-programs.json')));
+for (const warrior of founders.filter(w => w.id !== 'w003')) {
+  writeFileSync(join(existingDir, warrior.id + '.json'), JSON.stringify(warrior));
+}
+const fixture = JSON.stringify({ ...founders.find(w => w.id === 'w003'), id: 'w004' });
+const formatExample = /\x60\x60\x60json\n([\s\S]*?)\n\x60\x60\x60/.exec(readFileSync(path('docs/FORMAT.md'), 'utf8'))[1];
 const project = loadProject(path('desk/project.json'));
 const item = loadSpec(specsDir, 'w004');
 const existing = loadExistingKeys(existingDir);
@@ -27,9 +34,13 @@ function scratch(t) {
   return directory;
 }
 
-test('the format example qualifies and an exact byte limit file still qualifies', () => {
+test('the format example falls below the floor and a qualifying study survives the exact byte limit', () => {
   const largest = fixture.padEnd(MAX_BYTES);
   const options = { expectedId: 'w004', spec: item, existing };
+  const rejected = checkWarrior(formatExample, options);
+  assert.equal(rejected.ok, false);
+  assert.equal(rejected.stats.wins, 2);
+  assert.match(rejected.errors[0], /working/);
   for (const text of [fixture, largest]) {
     const result = checkWarrior(text, options);
     assert.equal(result.ok, true, result.errors[0]);
@@ -110,7 +121,7 @@ test('the CLI rejects malformed bytes, link inputs, missing specs and corrupted 
     ['', /invalid JSON/],
   ]) {
     writeFileSync(input, data);
-    const result = launcher(cli, [input]);
+    const result = launcher(cli, [input, '--existing', existingDir]);
     assert.equal(result.status, 1);
     assert.match(result.stdout, reason);
   }
@@ -118,7 +129,7 @@ test('the CLI rejects malformed bytes, link inputs, missing specs and corrupted 
   writeFileSync(onDisk, fixture);
   rmSync(input);
   symlinkSync(onDisk, input);
-  assert.equal(launcher(cli, [input]).status, 1);
+  assert.equal(launcher(cli, [input, '--existing', existingDir]).status, 1);
   assert.match(launcher(cli, [onDisk, '--id', 'w004', '--specs', join(directory, 'absent')]).stdout, /no item spec found/);
   writeFileSync(join(directory, 'w001.json'), '{');
   assert.match(launcher(cli, [onDisk, '--id', 'w004', '--existing', directory]).stdout, /could not verify existing warriors\/w001.json/);
@@ -132,7 +143,7 @@ test('untrusted JSON error text is inert in the Actions summary and logs', (t) =
   const logfile = join(directory, 'summary.md');
   const key = '<img src=https://example.test>\n::error';
   writeFileSync(file, `{${JSON.stringify(key)}:1,${JSON.stringify(key)}:2}`);
-  const result = launcher(cli, [file], { ...process.env, GITHUB_STEP_SUMMARY: logfile });
+  const result = launcher(cli, [file, '--existing', existingDir], { ...process.env, GITHUB_STEP_SUMMARY: logfile });
   assert.equal(result.status, 1);
   assert.doesNotMatch(result.stdout, /^::/m);
   assert.match(readFileSync(logfile, 'utf8'), /^    REJECTED|^    invalid JSON:.*duplicate key/m);

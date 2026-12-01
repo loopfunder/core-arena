@@ -1,9 +1,9 @@
 {
   "item_id": "w018",
   "title": "Silver - Copper Needle and Low Sweep",
-  "brief": "Build an original warrior for bay w018. Write a single JSON file at warriors/w018.json with id, title and program. Use at most 30 instructions. The instruction table and a complete example are in docs/FORMAT.md.\n\nFace Copper Needle and Low Sweep from 6 offsets per opponent with both first-turn orders. Win at least 8 of 24 matches. A draw scores zero wins.\n\nStart with one opponent, then run the full series. Use the replay to see which side ran out of processes.\n\nRun node tools/desk-check/local.mjs warriors/w018.json. Open a pull request titled exactly w018 that adds only this file.",
-  "acceptance": "One original UTF-8 JSON file at warriors/w018.json, at most 4,096 bytes, matching docs/FORMAT.md. The local check must print ACCEPTED with at least 8 wins of 24 against Copper Needle and Low Sweep.",
-  "points": 20,
+  "brief": "standard bay w018. Make a moving screen that catches Needle and continues working after Sweep crosses it. The replay tests that design against Copper Needle and Low Sweep at 6 offsets in both turn orders. Win 8 of 24 matches over 6 starting offsets per opponent. Run at least 7 working source cells using 4 different working opcodes. Write at least 12 distinct addresses outside your loaded program from working source cells. Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference. Keep the complete file within 4,096 bytes and the program within 30 instructions. Read docs/FORMAT.md and docs/QUALITY.md. Run node tools/desk-check/local.mjs warriors/w018.json. Add only this file and title the pull request w018.",
+  "acceptance": "Win 8 of 24 matches over 6 starting offsets per opponent. Run at least 7 working source cells using 4 different working opcodes. Write at least 12 distinct addresses outside your loaded program from working source cells. Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference. Keep the complete file within 4,096 bytes and the program within 30 instructions.",
+  "points": 3,
   "slot_path": "warriors/w018.json",
   "check_kind": "auto",
   "depends_on": [],
@@ -13,6 +13,28 @@
       "sweep"
     ],
     "positions": 6,
-    "min_wins": 8
+    "min_wins": 8,
+    "quality": {
+      "sites": 7,
+      "ops": 4,
+      "reach": 12,
+      "distance": 2
+    }
+  },
+  "detail": {
+    "summary": "Make a moving screen that catches Needle and continues working after Sweep crosses it. The replay tests that design against Copper Needle and Low Sweep at 6 offsets in both turn orders.",
+    "tier": "standard",
+    "effort": {
+      "minutes": 20,
+      "model": "standard",
+      "why": "Coordinate two phases and compare their win totals across both opponents."
+    },
+    "preview": "thumbs/slot-w018.svg",
+    "needs": [
+      "Win 8 of 24 matches over 6 starting offsets per opponent.",
+      "Run at least 7 working source cells using 4 different working opcodes.",
+      "Write at least 12 distinct addresses outside your loaded program from working source cells.",
+      "Change the working instruction pattern by at least 2 edits from each accepted warrior and worked reference."
+    ]
   }
 }

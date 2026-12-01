@@ -109,3 +109,38 @@ pre { overflow:auto; padding:10px; border:1px solid var(--line); background:var(
   #roster { margin-top:28px; } .footer { align-items:start; flex-direction:column; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior:auto; animation:none; transition:none; } }
+
+.opening { grid-column:1/-1; padding:0 0 15px; border-bottom:1px solid var(--line); }
+.opening p { margin-top:4px; max-width:85ch; }
+.roster-card { align-content:start; }
+.roster-plate { display:block; width:100%; height:110px; object-fit:contain; margin-bottom:12px; }
+#open-bays { margin-top:38px; }
+.tier-control { display:inline-flex; gap:10px; align-items:center; margin:0 0 16px; }
+.slot-list { list-style:none; padding:0; margin:0; display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); }
+.slot-card { min-width:0; display:flex; flex-direction:column; background:var(--sheet); border:1px solid var(--line); border-radius:5px; overflow:hidden; }
+.slot-plate { width:100%; height:125px; object-fit:contain; padding:8px; background:var(--wash); }
+.slot-body { padding:16px 20px; flex:1; display:flex; flex-direction:column; align-items:start; }
+.slot-body h3 { font:normal 1.4rem/1.15 var(--serif); margin:6px 0 10px; }
+.slot-summary, .slot-body details { font-size:.88rem; }
+.slot-effort { font:.75rem/1.5 var(--mono); color:var(--quiet); margin-top:12px; }
+.slot-body details { width:100%; padding-bottom:8px; }
+.slot-body details ul { margin:0 0 8px; padding-left:1.25em; }
+.slot-body details p { color:var(--quiet); }
+.slot-link { margin-top:auto; padding:10px 0; font-weight:620; font-size:.9rem; }
+@media (max-width:480px) {
+  .brand span { display:none; }
+  .roster-card .bay-id, .slot-card .bay-id { padding-right:0; }
+}
+
+.teaching-editions { margin:0 0 16px; }
+.teaching-editions h3 { display:inline; font-size:.93rem; margin-right:.5em; }
+.teaching-editions > p { display:inline; color:var(--quiet); font-size:.88rem; }
+#study-list { list-style:none; padding:0; margin:8px 0 0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.study-link { display:grid; padding:10px 14px; background:var(--sheet); border:1px solid var(--line); border-radius:4px; text-decoration:none; }
+.study-link:hover, .study-link[aria-current] { border-color:var(--olive); background:var(--wash); }
+.study-link strong { font:normal 1.2rem/1.25 var(--serif); }
+.study-score { color:var(--quiet); font:.72rem/1.6 var(--mono); }
+@media (max-width:620px) {
+  #study-list { grid-template-columns:1fr; }
+  .study-link { grid-template-columns:5em 1fr auto; gap:8px; align-items:center; padding:8px 10px; }
+}
