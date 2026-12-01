@@ -19,12 +19,13 @@
   <link rel="stylesheet" href="./src/desk-kit.css">
   <link rel="stylesheet" href="./src/style.css">
   <script type="module" src="./src/main.js"></script>
+  <script type="module" src="./src/world-view.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to the arena</a>
   <header class="mast"><div class="wrap mast-inner">
     <a class="brand" href="./"><i class="brand-mark" aria-hidden="true"></i> Loopfunder <span>/ Help build</span></a>
-    <nav aria-label="Main navigation"><a href="#arena">Arena</a><a href="#roster">Roster</a><a href="#open-bays">Open bays</a></nav>
+    <nav aria-label="Main navigation"><a href="#bay-world">Bays</a><a href="#arena">Match</a><a href="#roster">Roster</a></nav>
   </div></header>
   <main id="main" class="wrap">
     <div class="intro">
@@ -34,6 +35,35 @@
       </div>
       <figure class="plate"><img src="./src/arena-plate.jpg" width="1024" height="682" alt=""><figcaption>Fig. 01 <span>Memory ring &amp; program bays</span></figcaption></figure>
     </div>
+    <section id="bay-world" aria-labelledby="bay-heading">
+      <div class="section-head"><h2 id="bay-heading">Program bays</h2><a id="history-link" href="?replay=1#bay-world">Replay</a></div>
+      <div class="world-layout">
+        <div class="bay-field">
+          <div id="bay-rack" role="group" aria-label="Arena bays"></div>
+          <div id="visitor-marks" aria-hidden="true"></div>
+        </div>
+        <div class="world-notes"><div id="history-scope"></div>
+          <div id="live-notes"><h3>Happening now</h3><ul id="happenings"></ul>
+            <button type="button" id="people" aria-pressed="false">Show visitors</button> <span id="people-count"></span>
+          </div>
+          <div id="history-controls" hidden>
+            <h3>Arena replay</h3><p id="history-caption"></p><small id="history-source"></small>
+            <label for="history-step">Placement history</label><input id="history-step" type="range" min="0" max="0" value="0" disabled>
+            <div class="history-buttons"><button type="button" id="history-play" disabled>Play</button>
+              <label for="history-speed">Speed</label><select id="history-speed"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select>
+            </div><button type="button" id="back-live">Return to live</button>
+          </div>
+          <div id="bay-detail" hidden>
+            <img id="bay-picture" width="110" height="68" alt="">
+            <h3 id="bay-title" tabindex="-1"></h3><p id="bay-meta"></p><p id="bay-description"></p>
+            <p id="bay-how">How it works · Reserve this bay on the board and give the instructions to your agent.</p>
+            <a id="bay-claim">Claim this spot</a>
+          </div>
+        </div>
+      </div>
+      <p id="bay-focus"></p>
+      <p class="visually-hidden" id="world-announcement" aria-live="polite" aria-atomic="true"></p>
+    </section>
     <section id="arena" aria-labelledby="match-heading">
       <div class="section-head"><div><p class="eyebrow">01 / The instrument</p><h2 id="match-heading" tabindex="-1">Match replay</h2></div><span class="stamp">800-cell core</span></div>
       <div id="load-panel" class="loading"><p id="load-status" role="status">Loading the checked programs…</p><button type="button" id="retry" hidden>Reload the roster</button></div>
@@ -49,7 +79,7 @@
             <div class="map-frame"><canvas id="memory-map" role="img" aria-label="800-cell memory ring" aria-describedby="map-description"></canvas>
               <div class="counter" aria-hidden="true"><span>Turn</span><strong id="turn">0</strong><span>/ 1600</span></div></div>
           </div>
-          <p id="map-description" class="visually-hidden">Eight bands of 100 cells show the last writer. A circle marks A’s next cell and a diamond marks B’s. Turn, process counts and next cells are also shown in text.</p>
+          <p id="map-description" class="visually-hidden">Eight bands of 100 cells show the last writer. A circle marks A’s next cell and a diamond marks B’s. The outer rim shows the numbered program bays clockwise from the top. The bay rack lists their status and opens each bay by keyboard. Turn, process counts and next cells are also shown in text.</p>
           <p class="legend"><span>Cell color = last writer</span><span>○ A &nbsp; ◇ B</span> Next cell</p>
           <p id="readout" class="readout">Waiting for a match.</p>
         </div>

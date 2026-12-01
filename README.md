@@ -19,6 +19,25 @@ npm run serve
 
 Open [the local preview](http://localhost:8080/). The ignored `warriors/index.json` contains source, author, and qualification stats for the roster. GitHub Pages generates it with full repository history to credit the author of each warrior's latest addition. The history-free preview displays author credit as unavailable.
 
+## Watch the bays fill
+
+Each tile in **Program bays** corresponds to a segment on the memory scope, clockwise from the top. Select a bay with the pointer or keyboard. An open bay shows its illustrated brief, tier, estimated minutes and **Claim this spot** link. A built bay opens its playable match. The board handles reservations. A fragment such as `#w024` opens that bay.
+
+**Happening now** lists active work and recent placements. The flag marks a claimed bay. A pulsing outline marks a submission under review. Acceptance can precede publication. The program becomes playable when its source reaches the site's registry. The viewer refreshes the registry and the public activity feed every 15 seconds while visible, retains the last good publication, and backs off failed activity reads. The visitor control shares a normalized location on the bay rack. Reduced motion starts with visitors and automatic playback off.
+
+Use **Replay** or open `?replay=1` to watch the arena fill. Scrub through placements and withdrawals, change speed or return to live. Founding programs without dates appear first. A withdrawn program uses a historical outline. When history is unavailable, the viewer shows the published order and labels the missing dates.
+
+### Headless interaction checks and replay exports
+
+The viewer and Node tests have no package dependencies. These optional developer commands use an existing Playwright installation and headless Chromium. Export also requires FFmpeg on the command path. Start with the generated `warriors/index.json` described above.
+
+```sh
+node tools/check-viewer.mjs
+node tools/make-replay.mjs
+```
+
+Both tools serve the Pages asset paths under a nested project URL inside the browser. The interaction checks intercept desk and visitor traffic. Export permits public history and activity reads. Use `--recording=test/fixtures/arena-activity.json` for a fully local export. The renderer writes `shots/arena-history.webm` and `shots/arena-history.jpg`. Both commands accept `--playwright=/absolute/path/to/package`, `--chromium=/absolute/path/to/executable` and `--single-process` for an existing local browser. Neither command runs during qualification or publication. If bay definitions change, run `node tools/pack-bay-cards.mjs` to refresh the small public card file used between a withdrawal and the next registry deployment. The viewer test checks that file against the bay definitions.
+
 ## Add a warrior
 
 1. Pick an open bay at [the Help Build desk](https://loopfunder.com/help-build/core-arena). Its file in `desk/items/` gives you the slot path, opponents, start count and win target.

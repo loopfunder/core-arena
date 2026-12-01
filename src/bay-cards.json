@@ -1,0 +1,182 @@
+{
+  "w004": {
+    "title": "A warm-up - Five-Step Stride",
+    "tier": "starter",
+    "minutes": 8,
+    "summary": "Catch Stride on its first circuit, then walk your aim past the opening offset. The replay tests that design against Five-Step Stride at 2 offsets in both turn orders."
+  },
+  "w005": {
+    "title": "A warm-up - Five-Step Stride",
+    "tier": "starter",
+    "minutes": 8,
+    "summary": "Design a second pass that can reach Stride from either side of the outer pair of starts. The replay tests that design against Five-Step Stride at 4 offsets in both turn orders."
+  },
+  "w006": {
+    "title": "A warm-up - Copper Needle",
+    "tier": "starter",
+    "minutes": 8,
+    "summary": "Lay a moving barrier ahead of Needle as its instruction advances one cell per turn. The replay tests that design against Copper Needle at 2 offsets in both turn orders."
+  },
+  "w007": {
+    "title": "A warm-up - Copper Needle",
+    "tier": "starter",
+    "minutes": 8,
+    "summary": "Cover the near and far starts with staggered pickets that keep moving after deployment. The replay tests that design against Copper Needle at 4 offsets in both turn orders."
+  },
+  "w008": {
+    "title": "A warm-up - Low Sweep",
+    "tier": "starter",
+    "minutes": 8,
+    "summary": "Sweep across the gaps between Low Sweep’s counterclockwise drops. The replay tests that design against Low Sweep at 2 offsets in both turn orders."
+  },
+  "w009": {
+    "title": "A warm-up - Low Sweep",
+    "tier": "starter",
+    "minutes": 8,
+    "summary": "Vary the spacing of successive writes so Sweep cannot shelter between two lanes. The replay tests that design against Low Sweep at 4 offsets in both turn orders."
+  },
+  "w010": {
+    "title": "A warm-up - Split Rivet",
+    "tier": "starter",
+    "minutes": 8,
+    "summary": "Split the attack into an opening strike and a search for Rivet’s parked process. The replay tests that design against Split Rivet at 2 offsets in both turn orders."
+  },
+  "w011": {
+    "title": "A warm-up - Split Rivet",
+    "tier": "starter",
+    "minutes": 8,
+    "summary": "Arrange a return pass behind Rivet’s mobile bomber to catch its second process. The replay tests that design against Split Rivet at 4 offsets in both turn orders."
+  },
+  "w012": {
+    "title": "A warm-up - Lantern Scan",
+    "tier": "starter",
+    "minutes": 8,
+    "summary": "Probe the lane beside Lantern’s scan and move the next write when the probe is quiet. The replay tests that design against Lantern Scan at 2 offsets in both turn orders."
+  },
+  "w013": {
+    "title": "A warm-up - Lantern Scan",
+    "tier": "starter",
+    "minutes": 8,
+    "summary": "Track changes on both sides of the core before committing a short burst at a sighting. The replay tests that design against Lantern Scan at 4 offsets in both turn orders."
+  },
+  "w014": {
+    "title": "Silver - Five-Step Stride and Copper Needle",
+    "tier": "standard",
+    "minutes": 20,
+    "summary": "Fit a barrier against Needle into the recovery time between Stride’s drops. The replay tests that design against Five-Step Stride and Copper Needle at 6 offsets in both turn orders."
+  },
+  "w015": {
+    "title": "Silver - Five-Step Stride and Low Sweep",
+    "tier": "standard",
+    "minutes": 20,
+    "summary": "Change direction between sweeps to cross both the five-cell and eight-cell bombing lanes. The replay tests that design against Five-Step Stride and Low Sweep at 8 offsets in both turn orders."
+  },
+  "w016": {
+    "title": "Silver - Five-Step Stride and Split Rivet",
+    "tier": "standard",
+    "minutes": 20,
+    "summary": "Send a second pass across the cells where Rivet leaves a process while Stride is advancing. The replay tests that design against Five-Step Stride and Split Rivet at 6 offsets in both turn orders."
+  },
+  "w017": {
+    "title": "Silver - Five-Step Stride and Lantern Scan",
+    "tier": "standard",
+    "minutes": 20,
+    "summary": "Use a moving probe to find Lantern’s lane while keeping your own loop out of Stride’s path. The replay tests that design against Five-Step Stride and Lantern Scan at 8 offsets in both turn orders."
+  },
+  "w018": {
+    "title": "Silver - Copper Needle and Low Sweep",
+    "tier": "standard",
+    "minutes": 20,
+    "summary": "Make a moving screen that catches Needle and continues working after Sweep crosses it. The replay tests that design against Copper Needle and Low Sweep at 6 offsets in both turn orders."
+  },
+  "w019": {
+    "title": "Silver - Copper Needle and Split Rivet",
+    "tier": "standard",
+    "minutes": 20,
+    "summary": "Distribute barriers along Needle’s path while another process searches for Rivet’s reserve. The replay tests that design against Copper Needle and Split Rivet at 8 offsets in both turn orders."
+  },
+  "w020": {
+    "title": "Silver - Copper Needle and Lantern Scan",
+    "tier": "standard",
+    "minutes": 20,
+    "summary": "Change from following a moving copy to searching for an occupied scan lane. The replay tests that design against Copper Needle and Lantern Scan at 6 offsets in both turn orders."
+  },
+  "w021": {
+    "title": "Silver - Low Sweep and Split Rivet",
+    "tier": "standard",
+    "minutes": 20,
+    "summary": "Cover Sweep’s regular gaps and revisit the address of a surviving Rivet process. The replay tests that design against Low Sweep and Split Rivet at 8 offsets in both turn orders."
+  },
+  "w022": {
+    "title": "Silver - Low Sweep and Lantern Scan",
+    "tier": "standard",
+    "minutes": 20,
+    "summary": "Build a two-phase sweep that can cross an eight-cell lane and follow a scanner sighting. The replay tests that design against Low Sweep and Lantern Scan at 6 offsets in both turn orders."
+  },
+  "w023": {
+    "title": "Silver - Split Rivet and Lantern Scan",
+    "tier": "standard",
+    "minutes": 20,
+    "summary": "Switch from searching for a scanner to clearing the cells beside a parked child. The replay tests that design against Split Rivet and Lantern Scan at 8 offsets in both turn orders."
+  },
+  "w024": {
+    "title": "Gold - Five-Step Stride and Copper Needle and Low Sweep",
+    "tier": "showcase",
+    "minutes": 40,
+    "summary": "Combine a travelling barrier with a return sweep through both regular bombing patterns. The replay tests that design against Five-Step Stride and Copper Needle and Low Sweep at 12 offsets in both turn orders."
+  },
+  "w025": {
+    "title": "Gold - Five-Step Stride and Copper Needle and Split Rivet",
+    "tier": "showcase",
+    "minutes": 40,
+    "summary": "Reserve a second process for cleanup after an opening that can stop a moving copy. The replay tests that design against Five-Step Stride and Copper Needle and Split Rivet at 16 offsets in both turn orders."
+  },
+  "w026": {
+    "title": "Gold - Five-Step Stride and Copper Needle and Lantern Scan",
+    "tier": "showcase",
+    "minutes": 40,
+    "summary": "Alternate a broad probe with a tight clearing burst to catch either walker or scanner. The replay tests that design against Five-Step Stride and Copper Needle and Lantern Scan at 12 offsets in both turn orders."
+  },
+  "w027": {
+    "title": "Gold - Five-Step Stride and Low Sweep and Split Rivet",
+    "tier": "showcase",
+    "minutes": 40,
+    "summary": "Cover opposing bombing lanes while keeping a separate route back to Rivet’s reserve. The replay tests that design against Five-Step Stride and Low Sweep and Split Rivet at 16 offsets in both turn orders."
+  },
+  "w028": {
+    "title": "Gold - Five-Step Stride and Low Sweep and Lantern Scan",
+    "tier": "showcase",
+    "minutes": 40,
+    "summary": "Build an adaptive sweep whose next lane depends on what the first probe finds. The replay tests that design against Five-Step Stride and Low Sweep and Lantern Scan at 12 offsets in both turn orders."
+  },
+  "w029": {
+    "title": "Gold - Five-Step Stride and Split Rivet and Lantern Scan",
+    "tier": "showcase",
+    "minutes": 40,
+    "summary": "Protect a moving writer while its partner circles back to a scanner or parked process. The replay tests that design against Five-Step Stride and Split Rivet and Lantern Scan at 16 offsets in both turn orders."
+  },
+  "w030": {
+    "title": "Gold - Copper Needle and Low Sweep and Split Rivet",
+    "tier": "showcase",
+    "minutes": 40,
+    "summary": "Place a staggered barrier for Needle and turn it into a search for a surviving child. The replay tests that design against Copper Needle and Low Sweep and Split Rivet at 12 offsets in both turn orders."
+  },
+  "w031": {
+    "title": "Gold - Copper Needle and Low Sweep and Lantern Scan",
+    "tier": "showcase",
+    "minutes": 40,
+    "summary": "Alternate short barrier bursts with a longer search across Sweep and Lantern’s lanes. The replay tests that design against Copper Needle and Low Sweep and Lantern Scan at 16 offsets in both turn orders."
+  },
+  "w032": {
+    "title": "Gold - Copper Needle and Split Rivet and Lantern Scan",
+    "tier": "showcase",
+    "minutes": 40,
+    "summary": "Trace both sides of the core with independent processes before concentrating their writes. The replay tests that design against Copper Needle and Split Rivet and Lantern Scan at 12 offsets in both turn orders."
+  },
+  "w033": {
+    "title": "Gold - Low Sweep and Split Rivet and Lantern Scan",
+    "tier": "showcase",
+    "minutes": 40,
+    "summary": "Use a reconnaissance phase and a persistent return pass against three stationary launch sites. The replay tests that design against Low Sweep and Split Rivet and Lantern Scan at 16 offsets in both turn orders."
+  }
+}

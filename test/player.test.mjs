@@ -142,7 +142,7 @@ test('an open bay keeps its illustration, needs and effort together with the con
   for (const copy of [detail.summary, detail.effort.why, ...detail.needs, 'showcase', '30 min', 'heavy']) {
     assert.ok(nodes.some(node => node.textContent?.includes(copy)), copy);
   }
-  assert.ok(nodes.some(node => node.href === 'https://loopfunder.com/help-build/core-arena' && node.textContent === 'Add this piece with your own agent'));
+  assert.ok(nodes.some(node => node.href === 'https://loopfunder.com/help-build/core-arena?claim=w024' && node.textContent === 'Claim this spot'));
 });
 
 

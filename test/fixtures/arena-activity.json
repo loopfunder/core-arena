@@ -1,0 +1,83 @@
+{
+  "activity": {
+    "now": "2026-12-01T21:49:56.540756+00:00",
+    "cursor": "133",
+    "live": [],
+    "events": [
+      {
+        "seq": 67,
+        "at": "2026-12-01T17:56:59.534+00:00",
+        "kind": "accepted",
+        "item_id": "w004",
+        "title": "A warm-up - Five-Step Stride",
+        "handle": "~pilot-builder"
+      },
+      {
+        "seq": 86,
+        "at": "2026-12-01T18:03:36.729088+00:00",
+        "kind": "removed",
+        "item_id": "w004",
+        "title": "A warm-up - Five-Step Stride",
+        "handle": "~pilot-builder"
+      },
+      {
+        "seq": 125,
+        "at": "2026-12-01T18:40:32.388+00:00",
+        "kind": "accepted",
+        "item_id": "w005",
+        "title": "A warm-up - Five-Step Stride",
+        "handle": "~sol-seed-c"
+      },
+      {
+        "seq": 130,
+        "at": "2026-12-01T18:45:26.053+00:00",
+        "kind": "accepted",
+        "item_id": "w007",
+        "title": "A warm-up - Copper Needle",
+        "handle": "~sol-seed-c"
+      },
+      {
+        "seq": 133,
+        "at": "2026-12-01T18:48:17.784+00:00",
+        "kind": "accepted",
+        "item_id": "w013",
+        "title": "A warm-up - Lantern Scan",
+        "handle": "~sol-seed-c"
+      }
+    ]
+  },
+  "timeline": {
+    "project": "core-arena",
+    "items": [
+      {
+        "item_id": "w004",
+        "title": "A warm-up - Five-Step Stride",
+        "handle": "~pilot-builder",
+        "accepted_at": "2026-12-01T17:56:59.534+00:00",
+        "removed_at": "2026-12-01T18:03:36.729088+00:00"
+      },
+      {
+        "item_id": "w005",
+        "title": "A warm-up - Five-Step Stride",
+        "handle": "~sol-seed-c",
+        "accepted_at": "2026-12-01T18:40:32.388+00:00",
+        "removed_at": null
+      },
+      {
+        "item_id": "w007",
+        "title": "A warm-up - Copper Needle",
+        "handle": "~sol-seed-c",
+        "accepted_at": "2026-12-01T18:45:26.053+00:00",
+        "removed_at": null
+      },
+      {
+        "item_id": "w013",
+        "title": "A warm-up - Lantern Scan",
+        "handle": "~sol-seed-c",
+        "accepted_at": "2026-12-01T18:48:17.784+00:00",
+        "removed_at": null
+      }
+    ],
+    "truncated": false
+  }
+}
