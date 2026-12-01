@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "catalog": "warriors",
+  "index": "warriors/index.json",
+  "checker": "warrior.mjs",
+  "stage": "warrior",
+  "registry": "build-warriors-index.mjs",
+  "seedIds": [
+    "w001",
+    "w002",
+    "w003"
+  ],
+  "specs": true,
+  "pages": [
+    "index.html",
+    "src",
+    "warriors",
+    "LICENSE",
+    "LICENSE-WARRIORS",
+    "NOTICE"
+  ]
+}

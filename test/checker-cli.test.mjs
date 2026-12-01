@@ -90,7 +90,7 @@ test('the gate, checker and final agree on acceptance, rejection and a desk remo
 
   const removed = evaluateGate({
     project, nameStatus: 'D\0warriors/w001.json\0',
-    pr: { authorId: String(project.desk_bot_id), headRepo: 'loopfunder/core-arena', baseRepo: 'loopfunder/core-arena', headRef: 'desk/remove-w001' },
+    pr: { authorId: String(project.desk_bot_id), headRepo: 'loopfunder/core-arena', baseRepo: 'loopfunder/core-arena', headRef: 'desk/remove-w001-deadbeef' },
     git: { entryAt: () => null, existsOnBase: () => true },
   });
   assert.equal(removed.ok, true);

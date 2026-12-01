@@ -195,7 +195,7 @@ test('gate accepts only exact add titles', () => {
 
 test('authorized removal requires the requested bay on both branch and change list', () => {
   const facts = { authorId: String(project.desk_bot_id), headRepo: 'owner/arena', baseRepo: 'owner/arena' };
-  for (const [suffix, allowed] of [['w004', true], ['w004-batch42', true], ['w005', false], ['w0040', false]]) {
+  for (const [suffix, allowed] of [['w004-deadbeef', true], ['w004', false], ['w004-batch42', false], ['w005-deadbeef', false], ['w0040-deadbeef', false]]) {
     const result = evaluateGate({
       project, nameStatus: 'D\0warriors/w004.json\0',
       pr: { ...facts, headRef: 'desk/remove-' + suffix }, git: { existsOnBase: () => true, entryAt: () => null },
@@ -260,12 +260,13 @@ test('valid integer spec values with long JSON decimal representations load from
 
 test('the workflow binds the fetched revision and its base to the event before inspecting changes', () => {
   const workflow = read('.github/workflows/desk-check.yml');
-  assert.match(workflow, /EXPECTED_MERGE: \$\{\{ github\.sha \}\}/);
-  assert.match(workflow, /EXPECTED_BASE: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/);
-  const diff = workflow.indexOf(' diff --name-status');
-  for (const [revision, variable] of [['HEAD', 'EXPECTED_MERGE'], ['HEAD^1', 'EXPECTED_BASE']]) {
-    const line = workflow.split('\n').find(line => line.includes('rev-parse ' + revision + ')') && line.includes('$' + variable));
-    assert.ok(line && workflow.indexOf(line) < diff, variable);
+  for (const [flag, env, expression] of [
+    ['base', 'EVENT_BASE', 'github.event.pull_request.base.sha'],
+    ['head', 'EVENT_HEAD', 'github.event.pull_request.head.sha'],
+    ['merge', 'EVENT_MERGE', 'github.sha'],
+  ]) {
+    assert.ok(workflow.includes(env + ': $' + '{{ ' + expression + ' }}'));
+    assert.ok(workflow.includes('--' + flag + ' "$' + env + '"'));
   }
 });
 
