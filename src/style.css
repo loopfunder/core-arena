@@ -212,3 +212,6 @@ pre { overflow:auto; padding:10px; border:1px solid var(--line); background:var(
 @media (max-width:760px) { #bay-focus { block-size:calc(3lh + 6px); } }
 #history-scope .scope { margin:0 0 12px; border-radius:4px; }
 #history-scope .map-frame { width:min(100%,190px); }
+#history-scope .duel { display:block; }
+#history-scope .contestant, #history-scope .legend, #history-scope .readout { display:none; }
+#history-scope .map-frame { margin:8px auto 12px; }
