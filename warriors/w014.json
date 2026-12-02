@@ -1,0 +1,5 @@
+{
+  "id": "w014",
+  "title": "Counterturn Gate",
+  "program": "MOV plug,64\nMOV plug,-64\nMOV plug,65\nMOV plug,-63\nring: JMN close,@east\nMOV plug,@east\ndrift: MOV plug,@west\nADD #13,east\nSUB #11,west\nDJN ring,count\nMOV #19,count\nSUB #244,east\nADD #207,west\nJMP ring\nclose: MOV plug,@east\nADD #1,east\nMOV plug,@east\nSUB #1,east\nJMP drift\neast: DAT #0,#83\nwest: DAT #0,#-114\ncount: DAT #0,#19\nplug: DAT"
+}
