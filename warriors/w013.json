@@ -1,5 +1,0 @@
-{
-  "id": "w013",
-  "title": "Lamplighter's Census",
-  "program": "census: JMN east,64\nJMN west,-65\nJMN far_east,125\nJMN far_west,-130\nJMP census\n\neast: MOV #46,sight\nJMP snuff\nwest: MOV #718,sight\nJMP snuff\nfar_east: MOV #109,sight\nJMP snuff\nfar_west: MOV #655,sight\nJMP snuff\n\nsnuff: MOV ash,@sight\nADD #1,sight\nDJN snuff,fuse\nkeeper: JMP keeper\nfuse: DAT #0,#5\nsight: DAT\nash: DAT #0,#1"
-}
