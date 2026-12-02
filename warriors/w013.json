@@ -1,0 +1,5 @@
+{
+  "id": "w013",
+  "title": "Twin-Wing Sightline",
+  "program": "SPL wscan\nescan: JMN eburst, @eptr\nADD #4, eptr\nJMP escan\neburst: MOV #6, ecnt\nADD #3, eptr\neloop: MOV bomb, @eptr\nSUB #1, eptr\nDJN eloop, ecnt\nADD #11, eptr\nJMP escan\nwscan: JMN wburst, @wptr\nSUB #4, wptr\nJMP wscan\nwburst: MOV #6, wcnt\nSUB #3, wptr\nwloop: MOV bomb, @wptr\nADD #1, wptr\nDJN wloop, wcnt\nSUB #11, wptr\nJMP wscan\neptr: DAT #0, #42\nwptr: DAT #0, #-82\necnt: DAT #0, #6\nwcnt: DAT #0, #6\nbomb: DAT #0, #0"
+}
