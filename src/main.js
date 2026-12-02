@@ -1,3 +1,5 @@
+import { countLine, readBoard } from './count-line.js';
+import { COUNT_WORDS, PROJECT, SEED_IDS } from './count-words.js';
 import { assemble, CORE_SIZE, createMatch, offsetsFor } from './vm.js';
 import { BENCHMARKS } from './benchmarks.js';
 
@@ -375,8 +377,23 @@ export async function readCatalogue() {
   return data;
 }
 
+let countIds = null, countBoard = null;
+function paintCount() {
+  const line = get('count-line');
+  if (!line || !countIds) return;
+  const text = countLine(countIds, countBoard, COUNT_WORDS, SEED_IDS, PROJECT).text;
+  if (line.textContent !== text) line.textContent = text;
+}
+async function refreshCount() {
+  const board = await readBoard(PROJECT);
+  if (board) countBoard = board;
+  paintCount();
+}
+
 export function showCatalogue(data, lookup = statusAt) {
   statusAt = lookup;
+  countIds = data.warriors.map(entry => entry.id);
+  paintCount();
   const signature = JSON.stringify(data);
   if (signature === publishedSignature) { syncSlotStates(); return; }
   const prepare = entry => ({ ...entry, code:assemble(entry.program) });
@@ -461,3 +478,9 @@ else window.addEventListener('resize', drawMap);
 drawMap();
 bindPlayer();
 export const firstPublication = readCatalogue().then(data => { showCatalogue(data); return data; }).catch(() => { loadFailed(); return null; });
+// The count line reads the desk only on the published page, never under a local test harness.
+if (globalThis.location?.protocol?.startsWith('http') && !globalThis.process?.versions?.node) {
+  void refreshCount();
+  const timer = setInterval(() => { if (!document.hidden) void refreshCount(); }, 60000);
+  timer?.unref?.();
+}

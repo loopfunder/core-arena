@@ -42,17 +42,20 @@ test('live snapshot, release, rejection, publication lag, removal and repeated p
   assert.equal(w.status('w004').state, 'open');
 });
 
-test('recorded desk timeline, founding bays, withdrawn footprint and exact final roster', () => {
+test('recorded desk timeline, founding bays, no removed pieces and exact final roster', () => {
   const w = new ArenaWorld();
   w.publish(index('w001', 'w002', 'w003', 'w005', 'w007', 'w013'));
   w.activity(recording.activity);
   const plan = makeReplay(w.built(), [...recording.timeline.items].reverse());
   assert.equal(plan.frame(0).size, 0);
   assert.deepEqual([...plan.frame(3).keys()], ['w001', 'w002', 'w003']);
-  assert.equal(plan.frame(4).get('w004').state, 'historical');
-  assert.equal(plan.frame(5).has('w004'), false);
+  for (let i = 0; i <= plan.steps.length; i++) {
+    assert.equal(plan.frame(i).has('w004'), false);
+    assert.ok([...plan.frame(i).values()].every((bay) => bay.state === 'built'));
+  }
+  assert.ok(plan.steps.every((step) => !step.remove));
   assert.deepEqual([...plan.frame(plan.steps.length).keys()], w.built().map((p) => p.id));
-  assert.equal(plan.duration, 2000);
+  assert.equal(plan.duration, 1500);
   const offline = makeReplay(w.built(), []);
   assert.equal(offline.frame(6).size, 6);
 });
@@ -141,15 +144,15 @@ test('a hidden or replaying view discards both responses from its previous polli
   assert.equal(updates, 0);
 });
 
-test('an undated replacement follows the withdrawn installation and a later removal cannot erase its successor', () => {
+test('an undated refill arrives as a normal placement and removed occupants never appear', () => {
   const history = [
     { item_id: 'w004', accepted_at: '2026-01-01', removed_at: '2026-01-03' },
     { item_id: 'w004', accepted_at: '2026-01-02', removed_at: '2026-01-04' },
   ];
   const plan = makeReplay([warrior('w004')], history);
-  assert.equal(plan.frame(3).get('w004').state, 'historical');
-  assert.equal(plan.frame(4).has('w004'), false);
-  assert.equal(plan.frame(5).get('w004').state, 'built');
+  assert.equal(plan.steps.length, 1);
+  assert.equal(plan.frame(0).has('w004'), false);
+  assert.equal(plan.frame(1).get('w004').state, 'built');
 });
 
 test('a service refusal to join leaves presence unavailable and ignores movement', async () => {

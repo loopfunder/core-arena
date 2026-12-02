@@ -232,7 +232,8 @@ function syncStrip() {
     if (s.state === 'built') arrivals.push({ text, at: s.at });
     else if (s.state !== 'open') live.push({ text, at: s.at });
     labels.set(id, text);
-    if (previousLabels.size && previousLabels.get(id) !== text) changed.push(text);
+    // A bay that reopens after a removal is not announced; only arrivals and work in progress are.
+    if (previousLabels.size && previousLabels.get(id) !== text && s.state !== 'open') changed.push(text);
   }
   const lines = live.concat(
     arrivals.sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0)).slice(0, 5),
@@ -315,7 +316,7 @@ function seek(n) {
   const placed = last && frame.get(last.id);
   const action = last
     ? ' · ' + last.id.toUpperCase() +
-      (last.remove ? ' removed' : placed?.handle ? ' placed by ' + placed.handle : ' placed')
+      (placed?.handle ? ' placed by ' + placed.handle : ' placed')
     : '';
   const count = frame.size + (frame.size === 1 ? ' program' : ' programs');
   const caption = date + ' · ' + count + action + (n === playback.steps.length ? ' · Present day' : '');

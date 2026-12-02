@@ -39,6 +39,8 @@ nav a:hover, .footer a:hover { text-decoration:underline; }
 h1, h2, .contestant h3, .roster-title { font-family:var(--serif); font-weight:normal; }
 h1 { font-size:clamp(3.2rem,5.2vw,4.7rem); letter-spacing:-.072em; line-height:1.04; margin:4px 0 8px; }
 .lede { color:var(--quiet); font-size:clamp(1rem,1.45vw,1.25rem); line-height:1.45; max-width:56ch; }
+.count-line { margin-top:12px; font-size:.9rem; line-height:1.45; max-width:60ch; font-variant-numeric:tabular-nums; }
+.count-line:empty { display:none; }
 .intro-join { display:inline-flex; align-items:center; min-height:44px; margin-top:12px; padding:0 16px; border-radius:4px; background:var(--ink); color:var(--paper); text-decoration:none; }
 .intro-join:hover { background:var(--olive); }
 .plate img { display:block; width:100%; height:auto; border-radius:5px; }

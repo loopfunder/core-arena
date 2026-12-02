@@ -170,10 +170,9 @@ export function makeReplay(pieces, rows) {
   function add(row, at, remove, time) {
     steps.push({ id: row.item_id, row, at, remove, time });
   }
+  // A removed piece never appears in the public replay; a refill arrives as its own placement.
   for (const row of valid) {
-    add(row, row.accepted_at, false, Date.parse(row.accepted_at));
-    const end = Date.parse(row.removed_at);
-    if (Number.isFinite(end)) add(row, row.removed_at, true, Math.max(end, Date.parse(row.accepted_at)));
+    if (!row.removed_at) add(row, row.accepted_at, false, Date.parse(row.accepted_at));
   }
   for (const p of pieces) {
     if (!covered.has(p.id)) {
