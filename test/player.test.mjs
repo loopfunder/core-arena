@@ -10,7 +10,7 @@ test('the arena has a relative entry point and native accessible controls', () =
   assert.match(index, /<meta name="viewport" content="width=device-width, initial-scale=1">/);
   assert.match(index, /<script type="module" src="\.\/src\/main.js">/);
   assert.match(index, /<canvas[^>]+aria-describedby="[^"]+"/);
-  assert.match(index, /<a[^>]+href="https:\/\/loopfunder.com\/help-build\/core-arena">Add a piece with your own agent<\/a>/);
+  assert.match(index, /<a[^>]+href="https:\/\/loopfunder.com\/help-build\/core-arena">Choose an open bay<\/a>/);
   assert.match(index, /<a[^>]+href="#roster"/);
   for (const id of ['opponent', 'offset', 'first']) {
     assert.match(index, new RegExp(`<label[^>]+for="${id}"`));
@@ -23,6 +23,14 @@ test('the arena has a relative entry point and native accessible controls', () =
   assert.match(js, /hashchange/);
   assert.doesNotMatch(js, /innerHTML|outerHTML|insertAdjacentHTML|\beval\(/);
   assert.match(read('src/style.css'), /prefers-reduced-motion/);
+});
+
+test('the introduction explains bays and match replays and sends builders straight to the board', () => {
+  const intro = read('index.html').split('<section id="bay-world"')[0].split('<h1>Core Arena</h1>')[1];
+  assert.match(intro, /bay is a spot for one tiny program/i);
+  assert.match(intro, /match replay shows two programs taking turns/i);
+  assert.match(intro, /href="https:\/\/loopfunder\.com\/help-build\/core-arena">Add your program<\/a>/);
+  assert.match(read('index.html'), /Your name stays with your program on the roster and on your contributor page/);
 });
 
 async function openPlayer(t, { observeResize = true, hash = '', files = ['w001.json', 'w002.json'], slots, studies = [] } = {}) {
@@ -139,7 +147,7 @@ test('an open bay keeps its illustration, needs and effort together with the con
   function visit(node) { nodes.push(node); node.children.forEach(visit); }
   visit(card);
   assert.ok(nodes.some(node => node.src === detail.preview));
-  for (const copy of [detail.summary, detail.effort.why, ...detail.needs, 'showcase', '30 min', 'heavy']) {
+  for (const copy of [detail.summary, detail.effort.why, ...detail.needs, 'showcase', '30 min', 'heavy effort']) {
     assert.ok(nodes.some(node => node.textContent?.includes(copy)), copy);
   }
   assert.ok(nodes.some(node => node.href === 'https://loopfunder.com/help-build/core-arena?claim=w024' && node.textContent === 'Claim this spot'));

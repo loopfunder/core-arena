@@ -39,6 +39,8 @@ nav a:hover, .footer a:hover { text-decoration:underline; }
 h1, h2, .contestant h3, .roster-title { font-family:var(--serif); font-weight:normal; }
 h1 { font-size:clamp(3.2rem,5.2vw,4.7rem); letter-spacing:-.072em; line-height:1.04; margin:4px 0 8px; }
 .lede { color:var(--quiet); font-size:clamp(1rem,1.45vw,1.25rem); line-height:1.45; max-width:56ch; }
+.intro-join { display:inline-flex; align-items:center; min-height:44px; margin-top:12px; padding:0 16px; border-radius:4px; background:var(--ink); color:var(--paper); text-decoration:none; }
+.intro-join:hover { background:var(--olive); }
 .plate img { display:block; width:100%; height:auto; border-radius:5px; }
 figcaption { display:flex; justify-content:space-between; gap:5px; margin-top:5px; font-size:.57rem; letter-spacing:.035em; }
 .section-head { margin:25px 0 13px; align-items:end; gap:12px; }
@@ -204,6 +206,9 @@ pre { overflow:auto; padding:10px; border:1px solid var(--line); background:var(
   #bay-rack { grid-auto-rows:46px; }
   #bay-rack button { font-size:.66rem; }
 }
-#bay-focus { min-height:1.7em; padding:3px 0; font:.8rem/1.45 var(--mono); color:var(--quiet); }
+/* Hovering a ring sector changes this label above the canvas. Reserve its space
+   so the following click lands on the same sector, even when a credit wraps. */
+#bay-focus { block-size:calc(1lh + 6px); padding:3px 0; font:.8rem/1.45 var(--mono); color:var(--quiet); overflow:auto; }
+@media (max-width:760px) { #bay-focus { block-size:calc(3lh + 6px); } }
 #history-scope .scope { margin:0 0 12px; border-radius:4px; }
 #history-scope .map-frame { width:min(100%,190px); }

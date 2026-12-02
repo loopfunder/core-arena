@@ -341,7 +341,7 @@ function renderSlots() {
       element('span', 'bay-id', `${item_id.toUpperCase()} / ${detail.tier}`),
       element('h3', '', title),
       element('p', 'slot-summary', detail.summary),
-      element('p', 'slot-effort', `${detail.effort.minutes} min · ${detail.effort.model} model`),
+      element('p', 'slot-effort', `${detail.effort.minutes} min · ${detail.effort.model} effort`),
       label, requirements, how, join,
     );
     card.append(image, body);

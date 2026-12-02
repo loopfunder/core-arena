@@ -143,9 +143,13 @@ for (const width of [375, 1440]) {
     await page.waitForFunction(() => +document.querySelector('#history-step').max > 0);
     assert.ok(page.url().includes('replay=1'));
     assert.equal(await page.locator('[data-bay][data-state=built]').count(), 0);
-    await seek(4);
+    // The fixture starts by placing and withdrawing W004. Published warriors
+    // with no fixture date appear first, including arrivals since the recording.
+    const recorded = new Set(fixture.timeline.items.map(row => row.item_id));
+    const undated = source.warriors.filter(w => !recorded.has(w.id)).length;
+    await seek(undated + 1);
     await state('w004', 'historical');
-    await seek(5);
+    await seek(undated + 2);
     await state('w004', 'vacant');
     await el('history-speed').selectOption('16');
     await el('history-play').click();
