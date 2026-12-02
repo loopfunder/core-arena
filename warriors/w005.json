@@ -1,5 +1,0 @@
-{
-  "id": "w005",
-  "title": "Turnstile to Nowhere",
-  "program": "east: MOV exit,66\nwest: MOV exit,-63\nfar_east: MOV exit,127\nfar_west: MOV exit,-128\nwatch: JMP watch\nexit: JMP 19"
-}
