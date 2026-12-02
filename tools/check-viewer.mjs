@@ -164,7 +164,7 @@ for (const width of [375, 1440]) {
     await el('back-live').click();
     assert.ok(!page.url().includes('replay=1'));
     await state('w004', 'open');
-    await bay('w005').click();
+    await bay('w014').click();
     await el('step').click();
     assert.equal(await el('turn').textContent(), '0001');
     await el('history-link').click();
@@ -179,14 +179,14 @@ for (const width of [375, 1440]) {
     });
     await el('bay-claim').waitFor();
     assert.match(await el('bay-title').textContent(), /W024/);
-    // Select the built W005 sector of the actual memory ring.
+    // Select the built W014 sector of the actual memory ring.
     const ring = el('memory-map');
     await ring.scrollIntoViewIfNeeded();
-    const r = await ring.boundingBox(), angle = (4.5 / 33) * 2 * Math.PI - Math.PI / 2;
+    const r = await ring.boundingBox(), angle = (13.5 / 33) * 2 * Math.PI - Math.PI / 2;
     await ring.click({
       position: { x: r.width * (.5 + .482 * Math.cos(angle)), y: r.height * (.5 + .482 * Math.sin(angle)) },
     });
-    await el('warrior-name').filter({ hasText: source.warriors.find((p) => p.id === 'w005').title })
+    await el('warrior-name').filter({ hasText: source.warriors.find((p) => p.id === 'w014').title })
       .waitFor();
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto(pageUrl + '#w024');

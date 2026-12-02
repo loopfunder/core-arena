@@ -208,3 +208,17 @@ test('teaching editions open with the showcase and stay outside the credited ros
   page.navigate('');
   assert.equal(page.get('warrior-name').textContent, 'Teaching edition 3');
 });
+
+test('a credited showcase warrior opens the replay ahead of the teaching editions', async t => {
+  const source = JSON.parse(read('warriors/w001.json'));
+  const studies = ['starter', 'standard', 'showcase'].map((tier, i) => ({
+    ...source, id: `study-w00${i + 1}`, title: `Teaching edition ${i + 1}`, tier,
+    sourceBay: `w00${i + 1}`, min_wins: 1, author: 'Core Arena',
+    stats: { wins: 3, matches: 8, benchmarks: [{ id: 'stride', wins: 3, draws: 2, losses: 3 }] },
+  }));
+  const page = await openPlayer(t, { files: ['w001.json', 'w030.json'], studies });
+  const showcase = JSON.parse(read('warriors/w030.json'));
+  assert.equal(page.get('warrior-name').textContent, showcase.title);
+  page.navigate('#study-w003');
+  assert.equal(page.get('warrior-name').textContent, 'Teaching edition 3');
+});

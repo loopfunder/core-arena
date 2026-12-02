@@ -223,7 +223,7 @@ function showQualification(entry) {
 
 function activateReplay() {
   const linked = [...studies, ...roster].find(({ id }) => location.hash === `#${id}`);
-  const featured = studies.find(study => study.tier === 'showcase') ?? roster[0] ?? studies[0];
+  const featured = roster.find(entry => entry.tier === 'showcase') ?? studies.find(study => study.tier === 'showcase') ?? roster[0] ?? studies[0];
   const retained = [...studies, ...roster].find(p => p.id === selected?.id);
   const entry = linked ?? (location.hash && retained ? retained : featured);
   if (entry === selected) return;
