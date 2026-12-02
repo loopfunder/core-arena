@@ -1,0 +1,5 @@
+{
+  "id": "w005",
+  "title": "Double-Flank Pincer",
+  "program": "SPL west\neast: MOV bomb, @eptr\nADD #3, eptr\nDJN east, ecnt\nMOV #28, ecnt\nADD #1, eptr\nJMP east\nwest: MOV bomb, @wptr\nSUB #3, wptr\nDJN west, wcnt\nMOV #28, wcnt\nSUB #1, wptr\nJMP west\neptr: DAT #0, #47\nwptr: DAT #0, #-74\necnt: DAT #0, #28\nwcnt: DAT #0, #28\nbomb: DAT #0, #0"
+}
