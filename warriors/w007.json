@@ -1,0 +1,5 @@
+{
+  "id": "w007",
+  "title": "Staggered Picket Gate",
+  "program": "SPL east\nwest: MOV bomb, @wptr\nSUB #1, wptr\nDJN west, wcnt\nMOV #3, wcnt\nADD #3, wptr\nJMP west\neast: MOV bomb, @eptr\nSUB #1, eptr\nJMZ reload, ecnt\nSUB #1, ecnt\nJMP east\nreload: MOV #55, ecnt\nADD #110, eptr\nJMP east\nwptr: DAT #0, #-16\nwcnt: DAT #0, #3\neptr: DAT #0, #165\necnt: DAT #0, #55\nbomb: DAT #0, #0"
+}
