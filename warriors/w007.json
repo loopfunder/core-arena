@@ -1,5 +1,0 @@
-{
-  "id": "w007",
-  "title": "The Picket Twins",
-  "program": "dispatch: SPL far_east\nnear_east: MOV gate,65\nMOV gate,65\nnear_west: MOV gate,-61\nMOV gate,-61\nnear_watch: JMP near_watch\nfar_east: MOV gate,124\nMOV gate,124\nfar_west: MOV gate,-128\nMOV gate,-128\nfar_watch: JMP far_watch\ngate: DAT #0,#7"
-}
