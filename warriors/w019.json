@@ -1,0 +1,5 @@
+{
+  "id": "w019",
+  "title": "Lifeboat Carousel",
+  "program": "MOV work,300\nMOV advance,300\nMOV orbit,300\nMOV way,300\nMOV plug,300\nSPL 295\nscan: JMN sweep,@eye\nADD #3,eye\nJMP scan\nsweep: SUB #2,eye\nMOV #6,span\nclear: MOV plug,@eye\nADD #1,eye\nDJN clear,span\nSUB #1,eye\nJMP scan\nwork: MOV plug,@way\nadvance: SUB #17,way\norbit: JMP work\nway: DAT #0,#52\nplug: DAT\neye: DAT #0,#30\nspan: DAT #0,#6"
+}
