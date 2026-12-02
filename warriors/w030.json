@@ -1,0 +1,5 @@
+{
+  "id": "w030",
+  "title": "Shutter and Rake",
+  "program": "pulse: MOV latch,@lead\nADD #1,lead\nMOV plug,@lead\nADD #6,lead\nDJN pulse,quota\nSPL curtain\nchase: MOV plug,@seek\nADD #3,seek\nJMN crowd,@seek\nJMP chase\ncrowd: MOV plug,@seek\nADD #1,seek\nMOV plug,@seek\nADD #1,seek\nJMP chase\ncurtain: MOV plug,@tail\nSUB #17,tail\nJMP curtain\nlatch: JMP 0\nlead: DAT #0,#45\nseek: DAT #0,#30\ntail: DAT #0,#-61\nquota: DAT #0,#6\nplug: DAT"
+}
